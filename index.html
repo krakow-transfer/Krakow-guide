@@ -1,316 +1,698 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Kraków • Dmytro's Taxi Guide</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
-            background: #0B0C0E; color: #EAE8E3; line-height: 1.5;
-            padding: 20px 16px 40px; min-height: 100vh;
-            display: flex; flex-direction: column; align-items: center;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .container { max-width: 500px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
-        .header { text-align: left; border-left: 4px solid #F5C542; padding-left: 16px; }
-        .header .taxi-icon { font-size: 2.4rem; color: #F5C542; margin-bottom: 6px; display: block; }
-        .header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF; line-height: 1.2; }
-        .header .subtitle { color: #A6A29A; font-size: 0.95rem; font-weight: 400; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
-        .header .subtitle i { color: #F5C542; font-size: 0.9rem; }
-        .lang-switcher { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-        .lang-btn { background: #1A1C20; border: 1px solid #2C2E33; color: #A6A29A; padding: 8px 12px; border-radius: 30px; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.2s; outline: none; min-height: 36px; }
-        .lang-btn.active { background: #F5C542; border-color: #F5C542; color: #0B0C0E; font-weight: 700; }
-        .nav-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-        .pill { background: #1A1C20; border: 1px solid #2C2E33; color: #CBC7BF; padding: 7px 9px; border-radius: 40px; font-size: 0.68rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 3px; min-height: 44px; outline: none; }
-        .pill i { font-size: 0.7rem; color: #F5C542; pointer-events: none; }
-        .pill span { pointer-events: none; }
-        .pill.active { background: #F5C542 !important; border-color: #F5C542 !important; color: #0B0C0E !important; font-weight: 600; }
-        .pill.active i { color: #0B0C0E !important; }
-        .section { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.25s ease; }
-        .section.active-section { display: flex; }
-        @keyframes fadeIn { from { opacity: 0.5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .section-title { font-size: 1.5rem; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #2C2E33; padding-bottom: 12px; }
-        .section-title i { color: #F5C542; font-size: 1.4rem; width: 28px; text-align: center; }
-        .card { background: #15171B; border: 1px solid #23262B; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; }
-        .card h3 { font-size: 1.15rem; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 8px; }
-        .card h3 i { color: #F5C542; font-size: 1rem; width: 20px; }
-        .card .badge { background: #23262B; color: #A6A29A; font-size: 0.65rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; white-space: nowrap; }
-        .card p { color: #B1ADA4; font-size: 0.9rem; margin-top: 2px; }
-        .card .address-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 4px; border-top: 1px solid #23262B; padding-top: 10px; }
-        .card .address { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #7D7A73; }
-        .card .address i { font-size: 0.75rem; color: #F5C542; }
-        .maps-link { background: #1A1C20; border: 1px solid #2C2E33; color: #F5C542; padding: 10px 16px; border-radius: 30px; font-size: 0.78rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 44px; }
-        .maps-link:active { background: #F5C542; color: #0B0C0E; }
-        .trip-card { background: #15171B; border: 1px solid #F5C54240; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
-        .trip-highlight { background: #F5C54215; border: 1px solid #F5C54230; border-radius: 14px; padding: 14px; margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #F5C542; }
-        .trip-highlight i { font-size: 1.3rem; }
-        .highlight { color: #F5C542; font-weight: 500; }
-        .contact-box { background: #15171B; border: 1px solid #25D366; border-radius: 20px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .contact-box .driver-info { display: flex; align-items: center; gap: 12px; }
-        .contact-box .driver-info i { font-size: 2.2rem; color: #F5C542; }
-        .contact-box .driver-text strong { color: #FFFFFF; font-size: 1rem; display: block; }
-        .contact-box .driver-text span { color: #A6A29A; font-size: 0.85rem; }
-        .whatsapp-btn { background: #25D366; color: #0B0C0E; padding: 14px 22px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 44px; }
-        .whatsapp-btn:active { background: #1da851; }
-        .floating-whatsapp { position: fixed; bottom: 24px; right: 24px; background: #25D366; color: #0B0C0E; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 8px 24px rgba(37, 211, 102, 0.5); text-decoration: none; z-index: 999; border: 2px solid #1da851; }
-        .footer-note { background: #1A1C20; border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; border: 1px solid #2C2E33; color: #CBC7BF; font-size: 0.9rem; }
-        .footer-note i { font-size: 1.5rem; color: #F5C542; }
-        .footer-note strong { color: #FFFFFF; }
-        .instruction { color: #4A4945; font-size: 0.7rem; text-align: center; margin-top: -10px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kraków & Zakopane • Dmytro's Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#0b0c0e;--panel:#15171b;--line:#292c32;--muted:#aaa69e;--gold:#f5c542;--white:#f7f6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eae8e3;font:15px/1.55 'Segoe UI',Roboto,system-ui,sans-serif;padding:22px 15px 44px}
+.container{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:18px}
+header{border-left:4px solid var(--gold);padding:4px 0 4px 16px}
+.mark{color:var(--gold);font-size:1.6rem}
+h1{font-size:clamp(2rem,7vw,2.7rem);line-height:1.12;margin:7px 0;color:#fff;letter-spacing:-.7px}
+h1 span{color:var(--gold);font-weight:300}
+.subtitle{color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.lang,.pill,.city-btn{background:#1a1c20;border:1px solid #303239;color:#c9c5bd;border-radius:30px;padding:9px 13px;min-height:40px}
+.lang.active,.pill.active,.city-btn.active{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+.city-switch{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px}
+.city-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.city-btn i{font-size:1rem}
+.contact{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid #25d366;border-radius:18px;padding:15px}
+.driver{display:flex;gap:12px;align-items:center}
+.driver i{font-size:2rem;color:var(--gold)}
+.driver strong{display:block;color:white}
+.driver small{color:var(--muted)}
+.wa{background:#25d366;color:#07130b;text-decoration:none;padding:11px 16px;border-radius:30px;font-weight:700;white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;gap:7px}
+.pill{font-size:.82rem;display:flex;align-items:center;gap:7px}
+.pill i{color:var(--gold)}
+.pill.active i{color:#111}
+.hint{color:#77736c;text-align:center;font-size:.75rem;margin-top:-10px}
+.intro{background:#17191e;border:1px solid var(--line);border-radius:18px;padding:16px;color:#c9c5bd}
+.intro strong{color:var(--gold)}
+.section-title{font-size:1.35rem;color:white;border-bottom:1px solid var(--line);padding-bottom:10px;margin:4px 0 0}
+.section-title i{color:var(--gold);margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid #25282e;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.eyebrow{font-size:.62rem;color:var(--gold);letter-spacing:1px;font-weight:700}
+h3{margin:3px 0 0;color:#fff;font-size:1.05rem;line-height:1.25}
+.badge{background:#25282e;color:#b9b4aa;border-radius:30px;padding:4px 8px;font-size:.62rem;white-space:nowrap}
+.desc{margin:0;color:#b9b5ad;font-size:.88rem;flex:1}
+.meta{display:flex;flex-direction:column;gap:5px;color:#858178;font-size:.75rem}
+.meta i{color:var(--gold);width:15px}
+.actions{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.maps{text-decoration:none;background:#202329;color:var(--gold);border:1px solid #353941;padding:8px 11px;border-radius:24px;font-size:.76rem;font-weight:700}
+.site{color:#aaa69e;text-decoration:none;font-size:.72rem}
+.site:hover{color:var(--gold)}
+.footer{background:#17191e;border:1px solid var(--line);border-radius:18px;padding:16px;color:#c9c5bd}
+.footer i{color:var(--gold);margin-right:7px}
+.copyright{text-align:center;color:#625f58;font-size:.72rem}
+.hidden{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.contact{align-items:flex-start}.wa{padding:10px 12px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <i class="fas fa-taxi taxi-icon"></i>
-            <h1>Kraków <span style="font-weight:300; color:#F5C542;">Guide</span></h1>
-            <div class="subtitle" data-key="subtitle"><i class="fas fa-map-pin"></i> Your personal guide by Dmytro</div>
-        </div>
+<main class="container">
+<header>
+  <i class="fa-solid fa-mountain-sun mark"></i>
+  <h1><span id="city-title">Kraków</span> <span>Guide</span></h1>
+  <div class="subtitle" id="subtitle"></div>
+</header>
 
-        <div class="lang-switcher" id="langSwitcher">
-            <button class="lang-btn active" data-lang="en">🇬🇧 EN</button>
-            <button class="lang-btn" data-lang="pl">🇵🇱 PL</button>
-            <button class="lang-btn" data-lang="es">🇪🇸 ES</button>
-            <button class="lang-btn" data-lang="ua">🇺🇦 UA</button>
-        </div>
+<div class="top">
+  <div class="langs">
+    <button class="lang active" data-lang="en">🇬🇧 EN</button>
+    <button class="lang" data-lang="pl">🇵🇱 PL</button>
+    <button class="lang" data-lang="ua">🇺🇦 UA</button>
+    <button class="lang" data-lang="es">🇪🇸 ES</button>
+    <button class="lang" data-lang="it">🇮🇹 IT</button>
+  </div>
+</div>
 
-        <div class="contact-box">
-            <div class="driver-info"><i class="fas fa-user-circle"></i><div class="driver-text"><strong data-key="driver_name">Dmytro — Your Driver</strong><span data-key="driver_text">Text or call anytime</span></div></div>
-            <a href="https://wa.me/48888675462?text=Hello%20Dmytro!%20I'm%20interested%20in%20a%20ride%20around%20Kraków" class="whatsapp-btn" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-        </div>
+<div class="city-switch">
+  <button class="city-btn active" data-city="krakow"><i class="fa-solid fa-city"></i> <span id="city-krakow">Kraków</span></button>
+  <button class="city-btn" data-city="zakopane"><i class="fa-solid fa-mountain"></i> <span id="city-zakopane">Zakopane</span></button>
+</div>
 
-        <div class="nav-pills" id="navPills">
-            <button class="pill active" data-section="photo" type="button"><i class="fas fa-camera-retro"></i> <span data-key="tab_photo">Photo</span></button>
-            <button class="pill" data-section="history" type="button"><i class="fas fa-landmark"></i> <span data-key="tab_history">History</span></button>
-            <button class="pill" data-section="restaurants" type="button"><i class="fas fa-utensils"></i> <span data-key="tab_restaurants">Restaurants</span></button>
-            <button class="pill" data-section="pubs" type="button"><i class="fas fa-beer-mug-empty"></i> <span data-key="tab_pubs">Pubs</span></button>
-            <button class="pill" data-section="views" type="button"><i class="fas fa-binoculars"></i> <span data-key="tab_views">Views</span></button>
-            <button class="pill" data-section="auschwitz" type="button"><i class="fas fa-memorial"></i> <span data-key="tab_auschwitz">Auschwitz</span></button>
-            <button class="pill" data-section="wieliczka" type="button"><i class="fas fa-gem"></i> <span data-key="tab_wieliczka">Wieliczka</span></button>
-            <button class="pill" data-section="energylandia" type="button"><i class="fas fa-roller-coaster"></i> <span data-key="tab_energylandia">Energylandia</span></button>
-            <button class="pill" data-section="zakopane" type="button"><i class="fas fa-mountain"></i> <span data-key="tab_zakopane">Zakopane</span></button>
-        </div>
-        <div class="instruction" data-key="instruction"><i class="fas fa-hand-pointer"></i> tap a category above</div>
+<div class="contact">
+  <div class="driver">
+    <i class="fa-solid fa-taxi"></i>
+    <div><strong id="driver"></strong><small id="driver2"></small></div>
+  </div>
+  <a class="wa" href="https://wa.me/48888675462?text=Hello%20Dmytro!%20I%27d%20like%20a%20trip" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp"></i> <span id="wa"></span>
+  </a>
+</div>
 
-        <!-- ==================== PHOTO ==================== -->
-        <div class="section active-section" id="section-photo">
-            <div class="section-title"><i class="fas fa-camera-retro"></i> <span data-key="photo_title">Instagram Spots</span></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-water"></i> Zakrzówek</h3><span class="badge" data-key="badge_top">top pick</span></div><p data-key="photo_zakrzowek">Turquoise lakes in a former quarry. Viewing platforms and cliffs — perfect for stunning shots.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Twardowskiego, Zakrzówek Park</div><a href="https://maps.app.goo.gl/J3TPJ2zbw8kPJPnKA" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-heart"></i> Kazimierz</h3><span class="badge" data-key="badge_vibe">vibe</span></div><p data-key="photo_kazimierz">Józefa Street, Plac Nowy and the Bernatka Bridge with love locks. Soul of the old Jewish Quarter.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Plac Nowy, Kazimierz</div><a href="https://maps.app.goo.gl/J4YESNpDhU2EFfVG8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-crown"></i> Kanonicza Street</h3></div><p data-key="photo_kanonicza">One of the most photogenic streets at the foot of Wawel. Few tourists, perfect light.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Kanonicza</div><a href="https://maps.app.goo.gl/FW2UQnRRJgnvVkRj7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-church"></i> Tyniec Abbey</h3></div><p data-key="photo_tyniec">Benedictine abbey overlooking the Vistula. 15 minutes from centre, stunning river panorama.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Opactwo Benedyktynów, Tyniec</div><a href="https://maps.app.goo.gl/bMTu2PXeGzfCBzMa7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-        </div>
+<nav class="nav" id="nav-krakow">
+  <button class="pill active" data-filter="all"><i class="fa-solid fa-layer-group"></i><span id="k-nav-all"></span></button>
+  <button class="pill" data-filter="photo"><i class="fa-solid fa-camera-retro"></i><span id="k-nav-photo"></span></button>
+  <button class="pill" data-filter="history"><i class="fa-solid fa-landmark"></i><span id="k-nav-history"></span></button>
+  <button class="pill" data-filter="restaurants"><i class="fa-solid fa-utensils"></i><span id="k-nav-restaurants"></span></button>
+  <button class="pill" data-filter="pubs"><i class="fa-solid fa-beer-mug-empty"></i><span id="k-nav-pubs"></span></button>
+  <button class="pill" data-filter="views"><i class="fa-solid fa-binoculars"></i><span id="k-nav-views"></span></button>
+  <button class="pill" data-filter="trips"><i class="fa-solid fa-train"></i><span id="k-nav-trips"></span></button>
+</nav>
 
-        <!-- ==================== HISTORY ==================== -->
-        <div class="section" id="section-history">
-            <div class="section-title"><i class="fas fa-landmark"></i> <span data-key="history_title">Must-See History</span></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-chess-king"></i> Wawel Hill</h3><span class="badge" data-key="badge_heart">heart</span></div><p data-key="history_wawel">Royal Castle & Cathedral, burial place of kings. Postcard Vistula view at sunset.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Wawel 5</div><a href="https://maps.app.goo.gl/tivSHKJis4BCyvNQ7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-city"></i> Main Market Square</h3></div><p data-key="history_square">Europe's largest medieval square. St. Mary's Basilica, Veit Stoss altarpiece, hourly bugle call.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Rynek Główny</div><a href="https://maps.app.goo.gl/iV9tWEkjzFEs2Sef8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-archway"></i> Underground Market Museum</h3></div><p data-key="history_underground">Interactive museum under the square — walk on 12th-13th century medieval cobblestones.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Rynek Główny 1</div><a href="https://maps.app.goo.gl/2hsH1p8RDhULgoYp7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-factory"></i> Schindler's Factory</h3></div><p data-key="history_schindler">Kraków under Nazi occupation and the story of those saved by Oskar Schindler.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Lipowa 4</div><a href="https://maps.app.goo.gl/pDYaAoEBiRfTk3ZEA" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-church"></i> Sanctuary of St. John Paul II</h3><span class="badge" data-key="badge_pilgrim">pilgrimage</span></div><p data-key="history_jp2">Important pilgrimage site dedicated to Pope John Paul II. Beautiful basilica, museum, and peaceful gardens.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Totus Tuus 32, Kraków</div><a href="https://maps.app.goo.gl/1HLPtShFr7r4PvX6A" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-        </div>
+<nav class="nav hidden" id="nav-zakopane">
+  <button class="pill active" data-filter="all"><i class="fa-solid fa-layer-group"></i><span id="z-nav-all"></span></button>
+  <button class="pill" data-filter="family"><i class="fa-solid fa-child"></i><span id="z-nav-family"></span></button>
+  <button class="pill" data-filter="views"><i class="fa-solid fa-binoculars"></i><span id="z-nav-views"></span></button>
+  <button class="pill" data-filter="nature"><i class="fa-solid fa-tree"></i><span id="z-nav-nature"></span></button>
+  <button class="pill" data-filter="thermal"><i class="fa-solid fa-hot-tub-person"></i><span id="z-nav-thermal"></span></button>
+  <button class="pill" data-filter="culture"><i class="fa-solid fa-landmark"></i><span id="z-nav-culture"></span></button>
+  <button class="pill" data-filter="adult"><i class="fa-solid fa-person-hiking"></i><span id="z-nav-adult"></span></button>
+  <button class="pill" data-filter="restaurants"><i class="fa-solid fa-utensils"></i><span id="z-nav-restaurants"></span></button>
+</nav>
 
-        <!-- ==================== RESTAURANTS ==================== -->
-        <div class="section" id="section-restaurants">
-            <div class="section-title"><i class="fas fa-utensils"></i> <span data-key="restaurants_title">Restaurants</span></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-duck"></i> Czarna Kaczka</h3><span class="badge" data-key="badge_polish">polish</span></div><p data-key="rest_czarna">Famous for roast duck served with apples and cranberry. Traditional Polish dishes in a cosy setting.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Poselska 22</div><a href="https://maps.app.goo.gl/NkQ4cMt7LmPuWwsm8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-star"></i> Starka</h3><span class="badge" data-key="badge_polish">polish</span></div><p data-key="rest_starka">Homemade Polish cuisine in Kazimierz. Famous for their flavoured vodkas and slow-cooked meats.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Józefa 14</div><a href="https://maps.app.goo.gl/fjdUAWXyxy4LXMQr5" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-mountain"></i> Morskie Oko</h3><span class="badge" data-key="badge_highlander">highlander</span></div><p data-key="rest_morskie">Traditional highlander cuisine from the Tatra region. Hearty portions, grilled oscypek, lamb dishes.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Plac Szczepański 8</div><a href="https://maps.app.goo.gl/yN9Zh4bYGqhTawmp7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-egg"></i> Pierwszy Stopień</h3><span class="badge" data-key="badge_breakfast">breakfast</span></div><p data-key="rest_pierwszy">Great spot for breakfast and brunch. Fresh juices, eggs benedict, pancakes. Healthy and delicious.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Dietla 47</div><a href="https://maps.app.goo.gl/aFx1gdWofC7CKDRb8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-fire"></i> Sioux</h3><span class="badge" data-key="badge_steakhouse">steakhouse</span></div><p data-key="rest_sioux">American-style steakhouse with premium cuts. Burgers, ribs, and excellent whiskey selection.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Rynek Główny 22</div><a href="https://maps.app.goo.gl/BeHwLo9U2DsPJhN69" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-rose"></i> Pod Różą</h3><span class="badge" data-key="badge_finedining">fine dining</span></div><p data-key="rest_roza">Elegant restaurant in a historic hotel. Refined Polish and European cuisine, excellent wine list.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Floriańska 14</div><a href="https://maps.app.goo.gl/yN4iTqmFdzN8z19U9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-paw"></i> Tawerna Wilczy Dół</h3><span class="badge" data-key="badge_medieval">medieval</span></div><p data-key="rest_tawerna">Medieval-style tavern with mead and rustic dishes. Live music, themed interior, unique atmosphere.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Grodzka 22</div><a href="https://maps.app.goo.gl/EhTCZYD6v2Sn2M9eA" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-flower"></i> Amarylis</h3><span class="badge" data-key="badge_modern">modern</span></div><p data-key="rest_amarylis">Contemporary Polish cuisine with seasonal ingredients. Beautiful presentation, tasting menus available.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Karmelicka 20</div><a href="https://maps.app.goo.gl/pPM3xbsEqzVZ7WiR6" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-utensils"></i> Ziyad Restaurant</h3><span class="badge" data-key="badge_oriental">oriental</span></div><p data-key="rest_ziyad">Authentic Middle Eastern cuisine in Kraków. Fresh ingredients, traditional recipes, and a warm atmosphere.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Jodłowa 13 (Zamek Przegorzały)</div><a href="https://maps.app.goo.gl/mZMgpdKGRdm1vWCP9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-        </div>
+<div class="hint" id="instruction"></div>
+<div class="intro" id="intro"></div>
+<div class="section-title"><i class="fa-solid fa-compass"></i><span id="section-title"></span></div>
 
-        <!-- ==================== PUBS ==================== -->
-        <div class="section" id="section-pubs">
-            <div class="section-title"><i class="fas fa-beer-mug-empty"></i> <span data-key="pubs_title">Pubs & Bars</span></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-paw"></i> House of Beer</h3><span class="badge" data-key="badge_craftbeer">craft beer</span></div><p data-key="pub_hob">Huge selection of Polish craft beers on tap and in bottles. Knowledgeable staff, relaxed atmosphere.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Świętego Krzyża 17</div><a href="https://maps.app.goo.gl/FF8Rhssa9phfKbFD9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-tap"></i> Multi Qlti Tap Bar</h3><span class="badge" data-key="badge_multitap">multitap</span></div><p data-key="pub_multi">Multi-tap bar with 24 rotating craft beers. Industrial vibe, beer geeks' paradise in Kazimierz.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Szeroka 22</div><a href="https://maps.app.goo.gl/nhRuP9fb5iSWnaee9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-beer"></i> C.K. Browar</h3><span class="badge" data-key="badge_brewery">brewery</span></div><p data-key="pub_ck">Underground brewery pub with house-brewed beers. Spacious cellars, traditional Polish bar snacks.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Podwale 7</div><a href="https://maps.app.goo.gl/UsoqiHGapffUATmM9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-paintbrush"></i> Viva la Pinta</h3><span class="badge" data-key="badge_craftart">craft & art</span></div><p data-key="pub_viva">Art-filled craft beer bar with unique murals. Great tap list, also serves vegan bar food.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Floriańska 8</div><a href="https://maps.app.goo.gl/q2Cxvkj1X2BHaRgN8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-music"></i> Free Pub</h3><span class="badge" data-key="badge_livemusic">live music</span></div><p data-key="pub_free">Rock and alternative pub with live music nights. Affordable drinks, unpretentious student vibe.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Floriańska 26</div><a href="https://maps.app.goo.gl/xP3JkmtF2dMP2q9k9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-couch"></i> Eszeweria</h3><span class="badge" data-key="badge_bohemian">bohemian</span></div><p data-key="pub_eszeweria">Bohemian candlelit bar with mismatched vintage furniture. Perfect for late-night conversations, absinthe.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Józefa 9</div><a href="https://maps.app.goo.gl/92KhmCCf15Hz6mN96" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-martini-glass-citrus"></i> Trzcina Cocktail Bar</h3><span class="badge" data-key="badge_cocktails">cocktails</span></div><p data-key="pub_trzcina">Stylish cocktail bar with creative drinks and a speakeasy vibe. Expert bartenders, premium spirits.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Sienna 7</div><a href="https://maps.app.goo.gl/LP4WYthi19uDkVFz8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-rabbit"></i> William Rabbit & Co</h3><span class="badge" data-key="badge_speakeasy">speakeasy</span></div><p data-key="pub_rabbit">Hidden speakeasy with expertly crafted cocktails. Alice in Wonderland inspired interior.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> ul. Bracka 7</div><a href="https://maps.app.goo.gl/SaqKAfx5RWX63MiQ8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-        </div>
+<!-- ===== КАРТОЧКИ КРАКОВ ===== -->
+<div class="grid" id="cards-krakow">
+  <article class="card" data-category="photo">
+    <div class="card-head"><div><span class="eyebrow">PHOTO</span><h3>Zakrzówek</h3></div><span class="badge">top pick</span></div>
+    <p class="desc">Turquoise lakes in a former quarry. Viewing platforms and cliffs — perfect for stunning shots.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Twardowskiego, Zakrzówek Park</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/J3TPJ2zbw8kPJPnKA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="photo">
+    <div class="card-head"><div><span class="eyebrow">PHOTO</span><h3>Kazimierz</h3></div><span class="badge">vibe</span></div>
+    <p class="desc">Józefa Street, Plac Nowy and the Bernatka Bridge with love locks. Soul of the old Jewish Quarter.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Plac Nowy, Kazimierz</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/J4YESNpDhU2EFfVG8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="photo">
+    <div class="card-head"><div><span class="eyebrow">PHOTO</span><h3>Kanonicza Street</h3></div></div>
+    <p class="desc">One of the most photogenic streets at the foot of Wawel. Few tourists, perfect light.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Kanonicza</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/FW2UQnRRJgnvVkRj7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="photo">
+    <div class="card-head"><div><span class="eyebrow">PHOTO</span><h3>Tyniec Abbey</h3></div></div>
+    <p class="desc">Benedictine abbey overlooking the Vistula. 15 minutes from centre, stunning river panorama.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Opactwo Benedyktynów, Tyniec</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/bMTu2PXeGzfCBzMa7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="history">
+    <div class="card-head"><div><span class="eyebrow">HISTORY</span><h3>Wawel Hill</h3></div><span class="badge">heart</span></div>
+    <p class="desc">Royal Castle & Cathedral, burial place of kings. Postcard Vistula view at sunset.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Wawel 5</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/tivSHKJis4BCyvNQ7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="history">
+    <div class="card-head"><div><span class="eyebrow">HISTORY</span><h3>Main Market Square</h3></div></div>
+    <p class="desc">Europe's largest medieval square. St. Mary's Basilica, Veit Stoss altarpiece, hourly bugle call.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Rynek Główny</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/iV9tWEkjzFEs2Sef8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="history">
+    <div class="card-head"><div><span class="eyebrow">HISTORY</span><h3>Underground Market Museum</h3></div></div>
+    <p class="desc">Interactive museum under the square — walk on 12th-13th century medieval cobblestones.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Rynek Główny 1</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/2hsH1p8RDhULgoYp7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="history">
+    <div class="card-head"><div><span class="eyebrow">HISTORY</span><h3>Schindler's Factory</h3></div></div>
+    <p class="desc">Kraków under Nazi occupation and the story of those saved by Oskar Schindler.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Lipowa 4</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/pDYaAoEBiRfTk3ZEA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="history">
+    <div class="card-head"><div><span class="eyebrow">HISTORY</span><h3>Sanctuary of St. John Paul II</h3></div><span class="badge">pilgrimage</span></div>
+    <p class="desc">Important pilgrimage site dedicated to Pope John Paul II. Beautiful basilica, museum, and peaceful gardens.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Totus Tuus 32, Kraków</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/1HLPtShFr7r4PvX6A" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Czarna Kaczka</h3></div><span class="badge">polish</span></div>
+    <p class="desc">Famous for roast duck served with apples and cranberry. Traditional Polish dishes in a cosy setting.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Poselska 22</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/NkQ4cMt7LmPuWwsm8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Starka</h3></div><span class="badge">polish</span></div>
+    <p class="desc">Homemade Polish cuisine in Kazimierz. Famous for their flavoured vodkas and slow-cooked meats.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Józefa 14</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/fjdUAWXyxy4LXMQr5" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Morskie Oko</h3></div><span class="badge">highlander</span></div>
+    <p class="desc">Traditional highlander cuisine from the Tatra region. Hearty portions, grilled oscypek, lamb dishes.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Plac Szczepański 8</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/yN9Zh4bYGqhTawmp7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Pierwszy Stopień</h3></div><span class="badge">breakfast</span></div>
+    <p class="desc">Great spot for breakfast and brunch. Fresh juices, eggs benedict, pancakes. Healthy and delicious.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Dietla 47</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/aFx1gdWofC7CKDRb8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Sioux</h3></div><span class="badge">steakhouse</span></div>
+    <p class="desc">American-style steakhouse with premium cuts. Burgers, ribs, and excellent whiskey selection.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Rynek Główny 22</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/BeHwLo9U2DsPJhN69" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Pod Różą</h3></div><span class="badge">fine dining</span></div>
+    <p class="desc">Elegant restaurant in a historic hotel. Refined Polish and European cuisine, excellent wine list.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Floriańska 14</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/yN4iTqmFdzN8z19U9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Tawerna Wilczy Dół</h3></div><span class="badge">medieval</span></div>
+    <p class="desc">Medieval-style tavern with mead and rustic dishes. Live music, themed interior, unique atmosphere.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Grodzka 22</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/EhTCZYD6v2Sn2M9eA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Amarylis</h3></div><span class="badge">modern</span></div>
+    <p class="desc">Contemporary Polish cuisine with seasonal ingredients. Beautiful presentation, tasting menus available.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Karmelicka 20</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/pPM3xbsEqzVZ7WiR6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Ziyad Restaurant</h3></div><span class="badge">oriental</span></div>
+    <p class="desc">Authentic Middle Eastern cuisine in Kraków. Fresh ingredients, traditional recipes, and a warm atmosphere.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Jodłowa 13 (Zamek Przegorzały)</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/mZMgpdKGRdm1vWCP9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>House of Beer</h3></div><span class="badge">craft beer</span></div>
+    <p class="desc">Huge selection of Polish craft beers on tap and in bottles. Knowledgeable staff, relaxed atmosphere.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Świętego Krzyża 17</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/FF8Rhssa9phfKbFD9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>Multi Qlti Tap Bar</h3></div><span class="badge">multitap</span></div>
+    <p class="desc">Multi-tap bar with 24 rotating craft beers. Industrial vibe, beer geeks' paradise in Kazimierz.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Szeroka 22</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/nhRuP9fb5iSWnaee9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>C.K. Browar</h3></div><span class="badge">brewery</span></div>
+    <p class="desc">Underground brewery pub with house-brewed beers. Spacious cellars, traditional Polish bar snacks.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Podwale 7</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/UsoqiHGapffUATmM9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>Viva la Pinta</h3></div><span class="badge">craft & art</span></div>
+    <p class="desc">Art-filled craft beer bar with unique murals. Great tap list, also serves vegan bar food.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Floriańska 8</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/q2Cxvkj1X2BHaRgN8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>Free Pub</h3></div><span class="badge">live music</span></div>
+    <p class="desc">Rock and alternative pub with live music nights. Affordable drinks, unpretentious student vibe.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Floriańska 26</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/xP3JkmtF2dMP2q9k9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>Eszeweria</h3></div><span class="badge">bohemian</span></div>
+    <p class="desc">Bohemian candlelit bar with mismatched vintage furniture. Perfect for late-night conversations, absinthe.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Józefa 9</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/92KhmCCf15Hz6mN96" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>Trzcina Cocktail Bar</h3></div><span class="badge">cocktails</span></div>
+    <p class="desc">Stylish cocktail bar with creative drinks and a speakeasy vibe. Expert bartenders, premium spirits.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Sienna 7</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/LP4WYthi19uDkVFz8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="pubs">
+    <div class="card-head"><div><span class="eyebrow">PUB</span><h3>William Rabbit & Co</h3></div><span class="badge">speakeasy</span></div>
+    <p class="desc">Hidden speakeasy with expertly crafted cocktails. Alice in Wonderland inspired interior.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> ul. Bracka 7</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/SaqKAfx5RWX63MiQ8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="views">
+    <div class="card-head"><div><span class="eyebrow">VIEWS</span><h3>Krakus Mound</h3></div><span class="badge">free</span></div>
+    <p class="desc">Hill in Podgórze. Best free panorama of the Old Town from the south.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Kopiec Krakusa, Podgórze</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/EnsxEBHNehtrCWEUA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="views">
+    <div class="card-head"><div><span class="eyebrow">VIEWS</span><h3>Kościuszko Mound</h3></div></div>
+    <p class="desc">360° panorama: Wawel to Błonia. Paid entry but views are priceless.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> al. Waszyngtona 1</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/RvBsXELYhTMGxXPW9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="views">
+    <div class="card-head"><div><span class="eyebrow">VIEWS</span><h3>St. Mary's Basilica Tower</h3></div></div>
+    <p class="desc">Bird's eye view of Market Square. Spot tower details and hear the bugle call.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Plac Mariacki 5</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/X3BkETuESv6SCS2n8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="trips">
+    <div class="card-head"><div><span class="eyebrow">DAY TRIP</span><h3>Auschwitz-Birkenau</h3></div><span class="badge">must visit</span></div>
+    <p class="desc">Former Nazi concentration and extermination camp. UNESCO World Heritage Site and powerful memorial to Holocaust victims. Entry is free but advance reservation required. Tours ~3.5 hrs. Distance: 70 km (~1h 15min) from Kraków.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Więźniów Oświęcimia 20, Oświęcim</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/5pGqvHXzGEBU4qjy6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="trips">
+    <div class="card-head"><div><span class="eyebrow">DAY TRIP</span><h3>Wieliczka Salt Mine</h3></div><span class="badge">UNESCO</span></div>
+    <p class="desc">One of the world's oldest salt mines, a UNESCO World Heritage Site. Stunning underground chambers, chapels carved in salt, and crystal-clear brine lakes. Entry requires a guided tour (~3 hrs). Distance: 15 km (~30 min) from Kraków. Temperature underground: ~14°C year-round — bring a jacket!</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Daniłowicza 10, Wieliczka</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/kxHrxbq3xsUdYFLp9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="trips">
+    <div class="card-head"><div><span class="eyebrow">DAY TRIP</span><h3>Energylandia</h3></div><span class="badge">amusement park</span></div>
+    <p class="desc">Poland's largest amusement park with over 70 attractions, including world-class roller coasters, water rides, and family zones. Distance: ~60 km (~50 min) from Kraków. Open seasonally (April-October). Great for families and thrill-seekers!</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i> Zator, Małopolska</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/ynUBphHZDH9F8UaJA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+</div>
 
-        <!-- ==================== VIEWS ==================== -->
-        <div class="section" id="section-views">
-            <div class="section-title"><i class="fas fa-binoculars"></i> <span data-key="views_title">Best Viewpoints</span></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-mound"></i> Krakus Mound</h3><span class="badge" data-key="badge_free">free</span></div><p data-key="views_krakus">Hill in Podgórze. Best free panorama of the Old Town from the south.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Kopiec Krakusa, Podgórze</div><a href="https://maps.app.goo.gl/EnsxEBHNehtrCWEUA" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-monument"></i> Kościuszko Mound</h3></div><p data-key="views_kosciuszko">360° panorama: Wawel to Błonia. Paid entry but views are priceless.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> al. Waszyngtona 1</div><a href="https://maps.app.goo.gl/RvBsXELYhTMGxXPW9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-bell"></i> St. Mary's Basilica Tower</h3></div><p data-key="views_tower">Bird's eye view of Market Square. Spot tower details and hear the bugle call.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Plac Mariacki 5</div><a href="https://maps.app.goo.gl/X3BkETuESv6SCS2n8" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-        </div>
+<!-- ===== КАРТОЧКИ ЗАКОПАНЕ ===== -->
+<div class="grid hidden" id="cards-zakopane">
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Sky Walk Serce Poronina</h3></div><span class="badge">all</span></div>
+    <p class="desc">854 m skywalk, glass terraces, suspended nets, two slides and a 360° Tatra panorama. Easy-gradient route; check slide operation in bad weather.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 1–2 h</span><span><i class="fa-solid fa-location-dot"></i> Małe Ciche 93, 34-531 Małe Ciche</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/DuC1iL91X2vwpmXe8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://skywalk-poronin.pl/en/home/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Papugarnia Egzotyczne Zakopane</h3></div><span class="badge">child</span></div>
+    <p class="desc">Indoor parrot house with free-flying birds. A handy all-weather stop; follow staff guidance on feeding and contact.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 45–60 min</span><span><i class="fa-solid fa-location-dot"></i> Droga do Olczy 11, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/Pxbg4SXJ13KmTAqb9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://papugarnia-zakopane.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Iluzja Park</h3></div><span class="badge">child</span></div>
+    <p class="desc">Indoor optical illusions and interactive photo installations right by the main promenade.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 45–90 min</span><span><i class="fa-solid fa-location-dot"></i> Krupówki 12, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/2WM2ecJmePXsJFbz7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://iluzjapark.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Muzeum Oscypka</h3></div><span class="badge">all</span></div>
+    <p class="desc">Live demonstration of traditional oscypek cheese-making, highlander stories and a hands-on mini workshop. Check show times and language.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> ~1 h</span><span><i class="fa-solid fa-location-dot"></i> Jagiellońska 28, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/wEYzeMxFZLvy2xWC7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://muzeumoscypka.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Centrum Edukacji Przyrodniczej TPN</h3></div><span class="badge">child</span></div>
+    <p class="desc">Interactive nature exhibition, huge Tatra model, habitat displays and films. Main exhibition is free but entry slots/reservation rules apply.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> ~1 h</span><span><i class="fa-solid fa-location-dot"></i> Chałubińskiego 42a, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/gJQtJZjzL9KoLSSw6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/cep-zakopane" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="family">
+    <div class="card-head"><div><span class="eyebrow">FAMILY</span><h3>Wielka Krokiew</h3></div><span class="badge">all</span></div>
+    <p class="desc">See the famous ski-jumping hill up close. Lift access and extra attractions are seasonal and weather-dependent.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 30–60 min</span><span><i class="fa-solid fa-location-dot"></i> Bronisława Czecha 1, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/ugkGPLpoR6QgtYML6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.skokipunkt.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="views">
+    <div class="card-head"><div><span class="eyebrow">VIEWS</span><h3>Gubałówka</h3></div><span class="badge">all</span></div>
+    <p class="desc">Quick funicular ride to an easy panoramic viewpoint, with food stalls and seasonal family activities along the ridge.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 1–2 h</span><span><i class="fa-solid fa-location-dot"></i> Na Gubałówkę 4, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/Pxa8PSJYb4iCqnQQ6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.pkl.pl/gubalowka/gubalowka.html" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="views">
+    <div class="card-head"><div><span class="eyebrow">VIEWS</span><h3>Kasprowy Wierch</h3></div><span class="badge">adulttag</span></div>
+    <p class="desc">High-mountain cable car to 1,987 m. Spectacular views, but conditions can change quickly; book ahead and check mountain weather.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 2–3 h</span><span><i class="fa-solid fa-location-dot"></i> Kuźnice 14, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/mhhm9a1gquD4zc7g6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.pkl.pl/kasprowy-wierch/kasprowy-wierch.html" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="nature">
+    <div class="card-head"><div><span class="eyebrow">NATURE</span><h3>Morskie Oko</h3></div><span class="badge">all</span></div>
+    <p class="desc">Iconic lake beneath the high peaks. The walk is long (about 9 km one way); plan a full day and check winter trail conditions.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> Full day</span><span><i class="fa-solid fa-location-dot"></i> Palenica Białczańska, Tatra National Park</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/jbcFULq6WKw65LwA9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="nature">
+    <div class="card-head"><div><span class="eyebrow">NATURE</span><h3>Dolina Kościeliska</h3></div><span class="badge">all</span></div>
+    <p class="desc">Scenic valley walk among cliffs, forest and streams, with a mountain shelter along the route. Winter footing can be icy.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 3–4 h</span><span><i class="fa-solid fa-location-dot"></i> Kiry, Kościelisko, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/AEAouVqPu88dRcrJ6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="nature">
+    <div class="card-head"><div><span class="eyebrow">NATURE</span><h3>Dolina Chochołowska</h3></div><span class="badge">all</span></div>
+    <p class="desc">Wide valley route famous for spring crocuses. A longer walk; especially beautiful in spring and autumn.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 4–5 h</span><span><i class="fa-solid fa-location-dot"></i> Siwa Polana, Witów, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/7dc8Y2BpaeuQFf5fA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="nature">
+    <div class="card-head"><div><span class="eyebrow">NATURE</span><h3>Dolina Białego</h3></div><span class="badge">all</span></div>
+    <p class="desc">A shorter forest walk beside a mountain stream and small cascades. Check ice and trail conditions in winter.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 1.5–2 h</span><span><i class="fa-solid fa-location-dot"></i> Entrance near Droga pod Reglami, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/1hXcCh5dg69x81sq7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="culture">
+    <div class="card-head"><div><span class="eyebrow">CULTURE</span><h3>Kaplica na Jaszczurówce</h3></div><span class="badge">all</span></div>
+    <p class="desc">Beautiful wooden chapel in the Zakopane architectural style. A quick photo stop on the eastern side of town.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 15–30 min</span><span><i class="fa-solid fa-location-dot"></i> Jaszczurówka, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/Gf9EgE5Ue8TsV5g27" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.zakopane.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="thermal">
+    <div class="card-head"><div><span class="eyebrow">THERMAL</span><h3>Chochołowskie Termy</h3></div><span class="badge">all</span></div>
+    <p class="desc">Large indoor and outdoor thermal pools, family water attractions and a separate sauna zone. Allow several hours.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 3–4 h</span><span><i class="fa-solid fa-location-dot"></i> Chochołów 400, Witów, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/cx3A3tVFT5vwh9Lc8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.chocholowskietermy.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="thermal">
+    <div class="card-head"><div><span class="eyebrow">THERMAL</span><h3>Terma Bania</h3></div><span class="badge">all</span></div>
+    <p class="desc">Thermal pools with family slides and a quieter relaxation area. A good alternative to Chochołowskie Termy.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 3–4 h</span><span><i class="fa-solid fa-location-dot"></i> Środkowa 181, Białka Tatrzańska, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/1JxkdK9Y43Q6MtTf8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.termabania.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="thermal">
+    <div class="card-head"><div><span class="eyebrow">THERMAL</span><h3>Termy BUKOVINA</h3></div><span class="badge">all</span></div>
+    <p class="desc">Indoor and outdoor geothermal pools, family attractions, saunas and spa facilities.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 2–4 h</span><span><i class="fa-solid fa-location-dot"></i> Sportowa 22, Bukowina Tatrzańska, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/iHBYi9ZZVmiKGx2EA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.termybukovina.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="thermal">
+    <div class="card-head"><div><span class="eyebrow">THERMAL</span><h3>Aqua Park Zakopane</h3></div><span class="badge">all</span></div>
+    <p class="desc">Central indoor water complex with pools, slides, thermal-water features, sauna and bowling. Handy in bad weather.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 2–3 h</span><span><i class="fa-solid fa-location-dot"></i> Jagiellońska 31, Zakopane</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/wwC4VtUVM2xqsvpC6" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.termy-zakopianskie.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="adult">
+    <div class="card-head"><div><span class="eyebrow">ADULT</span><h3>Giewont</h3></div><span class="badge">adulttag</span></div>
+    <p class="desc">A demanding mountain hike with exposed sections and chains near the summit. Not a casual family walk; avoid in winter without proper experience and equipment.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 5–8 h</span><span><i class="fa-solid fa-location-dot"></i> Tatra National Park, Zakopane, Poland</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/512h3zZ4a84t3uGb7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://tpn.gov.pl/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="adult">
+    <div class="card-head"><div><span class="eyebrow">ADULT</span><h3>Snowmobile tours</h3></div><span class="badge">adulttag</span></div>
+    <p class="desc">Guided winter rides are offered by local operators. Routes, legal access, prices and snow conditions vary; verify the operator before booking.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 1–3 h</span><span><i class="fa-solid fa-location-dot"></i> Zakopane and surrounding villages</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/eXE66hB4XYSnYY3H9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.google.com/maps/search/?api=1&query=snowmobile+tours+Zakopane" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="adult">
+    <div class="card-head"><div><span class="eyebrow">ADULT</span><h3>Kulig — horse sleigh ride</h3></div><span class="badge">all</span></div>
+    <p class="desc">Traditional horse-drawn sleigh ride, sometimes with torches and a bonfire. Confirm animal-welfare standards, route and weather with the organiser.</p>
+    <div class="meta"><span><i class="fa-solid fa-clock"></i> 2–3 h</span><span><i class="fa-solid fa-location-dot"></i> Zakopane and Podhale villages</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/32aaQ4s76GFank9DA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://www.google.com/maps/search/?api=1&query=kulig+Zakopane" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Karczma Zapiecek</h3></div><span class="badge">all</span></div>
+    <p class="desc">A very popular central highland inn, known for generous traditional meals and a lively atmosphere. A strong first choice for trying classic Podhale cuisine.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.5 / 14,428 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Krupówki 43, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica, placek po zbójnicku, pierogi, grilled meats.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/5yxvMafoBPZnoyTL7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Bąkowo Zohylina Niźnio</h3></div><span class="badge">all</span></div>
+    <p class="desc">Wooden highlander-style inn with a traditional Podhale feel. Go for regional food and the atmosphere; check the current music schedule before visiting.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.4 / 1,023 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Józefa Piłsudskiego 6, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Regional soups, grilled meats, oscypek.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/NSJDJZ5A7zRK5NwLA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Karczma u Fiakra</h3></div><span class="badge">all</span></div>
+    <p class="desc">Central restaurant serving classic highlander dishes. Some sources mention live folk music in season; confirm the programme locally.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.4 / 343 Google reviews*</span><span><i class="fa-solid fa-location-dot"></i> Krupówki 9, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica, moskole, oscypek with cranberry, pierogi.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/RCVAJjBqnD6iCQM49" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Bąkowo Zohylina Wyźnio</h3></div><span class="badge">all</span></div>
+    <p class="desc">Another traditional wooden Bąkowo Zohylina inn, suited to a hearty regional meal. A good alternative to the busiest Krupówki restaurants.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.4 / 480 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Józefa Piłsudskiego 28A, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica, oscypek, moskole, ribs.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/MRFUVZZXdNKzY3Gr7" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Gazdowo Kuźnia</h3></div><span class="badge">all</span></div>
+    <p class="desc">A well-known inn at the start of Krupówki, with a classic highlander menu. Some listings mention evening folk music; verify the current schedule.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.0 / 874 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Krupówki 1, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica with lamb, oscypek, golonka and pierogi.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/Ba3E3P7gsV3qmCGa8" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Karczma U Wnuka</h3></div><span class="badge">all</span></div>
+    <p class="desc">A historic inn dating back to 1850, one of Zakopane’s most atmospheric traditional dining spots. A great choice for food and local history.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.1 / 244 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Kościeliska 8, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica, grilled oscypek, placki po zbójnicku.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/bAdpg8DfCGcPNujh9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a><a class="site" href="https://uwnuka.com/" target="_blank" rel="noopener">Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Obrochtówka</h3></div><span class="badge">all</span></div>
+    <p class="desc">Popular traditional restaurant a little away from the busiest promenade. Worth considering for a sit-down regional meal in a calmer setting.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.5 / 7,927 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Kraszewskiego 10A, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Regional and Polish dishes, soups, grilled meats.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/kKZAXT7WsE9UrSjbA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Góralska Tradycja</h3></div><span class="badge">all</span></div>
+    <p class="desc">A more upscale option on Krupówki, with a polished take on regional cuisine. Expect a higher price level than a casual karczma.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.4 / 646 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Krupówki 29, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Refined regional cuisine and traditional dishes.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/8aEhr5mJcRcZbPcRA" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+  <article class="card" data-category="restaurants">
+    <div class="card-head"><div><span class="eyebrow">RESTAURANT</span><h3>Czarci Jar</h3></div><span class="badge">all</span></div>
+    <p class="desc">A traditional restaurant in a quieter part of Zakopane, away from the central promenade. A useful alternative if you want to avoid the busiest stretch.</p>
+    <div class="meta"><span><i class="fa-solid fa-star"></i> 4.4 / 665 Google reviews</span><span><i class="fa-solid fa-location-dot"></i> Małe Żywczańskie 11A, Zakopane</span><span><i class="fa-solid fa-utensils"></i> Kwaśnica, oscypek, pierogi and meat dishes.</span></div>
+    <div class="actions"><a class="maps" href="https://maps.app.goo.gl/HZVpuzvzuYWSeghr9" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i> Maps</a></div>
+  </article>
+</div>
 
-        <!-- ==================== AUSCHWITZ ==================== -->
-        <div class="section" id="section-auschwitz">
-            <div class="section-title"><i class="fas fa-memorial"></i> <span data-key="auschwitz_title">Auschwitz-Birkenau</span></div>
-            <div class="trip-card">
-                <div class="card-header"><h3><i class="fas fa-train"></i> Auschwitz I & Auschwitz II-Birkenau</h3><span class="badge" data-key="badge_mustvisit">must visit</span></div>
-                <p data-key="auschwitz_desc">Former Nazi concentration and extermination camp. UNESCO World Heritage Site and powerful memorial to Holocaust victims.</p>
-                <p style="color:#A6A29A; font-size:0.8rem; margin-top:4px;"><i class="fas fa-info-circle" style="color:#F5C542;"></i> <span data-key="auschwitz_info">Entry is free but advance reservation required. Tours ~3.5 hrs. Distance: 70 km (~1h 15min) from Kraków.</span></p>
-                <div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Więźniów Oświęcimia 20, Oświęcim</div><a href="https://maps.app.goo.gl/5pGqvHXzGEBU4qjy6" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div>
-                <div class="trip-highlight"><i class="fas fa-taxi"></i><div><span data-key="auschwitz_ride">Need a ride? I offer direct transfers to Auschwitz and back. Contact me on WhatsApp!</span></div></div>
-            </div>
-        </div>
+<div class="footer hidden" id="food-guide">
+  <i class="fa-solid fa-bowl-food"></i><strong id="food-title"></strong>
+  <div id="food-content" style="margin-top:8px;color:#c9c5bd;font-size:.88rem"></div>
+  <small style="color:#858178" id="food-note"></small>
+</div>
 
-        <!-- ==================== WIELICZKA ==================== -->
-        <div class="section" id="section-wieliczka">
-            <div class="section-title"><i class="fas fa-gem"></i> <span data-key="wieliczka_title">Wieliczka Salt Mine</span></div>
-            <div class="trip-card">
-                <div class="card-header"><h3><i class="fas fa-gem"></i> Wieliczka Salt Mine</h3><span class="badge" data-key="badge_unesco">UNESCO</span></div>
-                <p data-key="wieliczka_desc">One of the world's oldest salt mines, a UNESCO World Heritage Site. Stunning underground chambers, chapels carved in salt, and crystal-clear brine lakes.</p>
-                <p style="color:#A6A29A; font-size:0.8rem; margin-top:4px;"><i class="fas fa-info-circle" style="color:#F5C542;"></i> <span data-key="wieliczka_info">Entry requires a guided tour (~3 hrs). Distance: 15 km (~30 min) from Kraków. Temperature underground: ~14°C year-round — bring a jacket!</span></p>
-                <div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Daniłowicza 10, Wieliczka</div><a href="https://maps.app.goo.gl/kxHrxbq3xsUdYFLp9" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div>
-                <div class="trip-highlight"><i class="fas fa-taxi"></i><div><span data-key="wieliczka_ride">Need a ride? I offer transfers to Wieliczka and back. Contact me on WhatsApp!</span></div></div>
-            </div>
-        </div>
+<div class="footer"><i class="fa-solid fa-lightbulb"></i><strong id="tip-label"></strong><br><span id="tip"></span></div>
+<div class="copyright" id="copyright"></div>
+</main>
 
-        <!-- ==================== ENERGYLANDIA ==================== -->
-        <div class="section" id="section-energylandia">
-            <div class="section-title"><i class="fas fa-roller-coaster"></i> <span data-key="energylandia_title">Energylandia</span></div>
-            <div class="trip-card">
-                <div class="card-header"><h3><i class="fas fa-roller-coaster"></i> Energylandia</h3><span class="badge" data-key="badge_amusement">amusement park</span></div>
-                <p data-key="energylandia_desc">Poland's largest amusement park with over 70 attractions, including world-class roller coasters, water rides, and family zones.</p>
-                <p style="color:#A6A29A; font-size:0.8rem; margin-top:4px;"><i class="fas fa-info-circle" style="color:#F5C542;"></i> <span data-key="energylandia_info">Distance: ~60 km (~50 min) from Kraków. Open seasonally (April-October). Great for families and thrill-seekers!</span></p>
-                <div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Zator, Małopolska</div><a href="https://maps.app.goo.gl/ynUBphHZDH9F8UaJA" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div>
-                <div class="trip-highlight"><i class="fas fa-taxi"></i><div><span data-key="energylandia_ride">Need a ride to Energylandia? I offer transfers with flexible return times. Contact me on WhatsApp!</span></div></div>
-            </div>
-        </div>
+<script>
+const T = {
+  en: {
+    titleKrakow: "Kraków", titleZakopane: "Zakopane",
+    sub: "Your personal guide by Dmytro",
+    driver: "Dmytro — Your Driver", driver2: "Transfers from Kraków • Text or call anytime", wa: "WhatsApp",
+    instruction: "Choose a category below",
+    cityKrakow: "Kraków", cityZakopane: "Zakopane",
+    kNavAll: "All places", kNavPhoto: "Photo", kNavHistory: "History", kNavRestaurants: "Restaurants", kNavPubs: "Pubs", kNavViews: "Views", kNavTrips: "Day trips",
+    zNavAll: "All places", zNavFamily: "Family & kids", zNavViews: "Views & cable cars", zNavNature: "Nature & valleys", zNavThermal: "Thermal baths", zNavCulture: "Culture", zNavAdult: "Adventure", zNavRestaurants: "Traditional restaurants",
+    introKrakow: "<strong>Kraków</strong> — your guide to the Old Town, Kazimierz, viewpoints, best restaurants and pubs, plus day trips to Auschwitz, Wieliczka, Energylandia and Zakopane.",
+    introZakopane: "<strong>Zakopane & Podhale</strong> — a guide to family attractions, mountain scenery, thermal pools and active experiences. Discover traditional Podhale restaurants and regional dishes in the Restaurants section.",
+    sectionAll: "All attractions",
+    tip: "Dmytro’s tip: Mix one major attraction with one relaxed stop. Always check opening hours and weather before setting off.",
+    footer: "Dmytro — Your Kraków taxi driver • Guide",
+    foodTitle: "What to try in Podhale",
+    foodContent: '<p><strong>Kwaśnica</strong> — sour sauerkraut soup, often served with ribs.</p><p><strong>Oscypek</strong> — smoked sheep’s-milk cheese, often grilled and served with cranberry.</p><p><strong>Moskole</strong> — traditional potato flatbreads.</p><p><strong>Placek po zbójnicku</strong> — a large potato pancake with meat stew.</p><p><strong>Jagnięcina</strong> — lamb; <strong>golonka</strong> — pork knuckle.</p>',
+    foodNote: "Restaurant ratings and review counts are indicative snapshots and may change. *The u Fiakra rating/count shown in the search result differed across listings; verify current Google Maps details before visiting."
+  },
+  pl: {
+    titleKrakow: "Kraków", titleZakopane: "Zakopane",
+    sub: "Twój osobisty przewodnik od Dmytra",
+    driver: "Dmytro — Twój kierowca", driver2: "Transfery z Krakowa • Napisz lub zadzwoń", wa: "WhatsApp",
+    instruction: "Wybierz kategorię poniżej",
+    cityKrakow: "Kraków", cityZakopane: "Zakopane",
+    kNavAll: "Wszystkie miejsca", kNavPhoto: "Zdjęcia", kNavHistory: "Historia", kNavRestaurants: "Restauracje", kNavPubs: "Puby", kNavViews: "Widoki", kNavTrips: "Wycieczki",
+    zNavAll: "Wszystkie miejsca", zNavFamily: "Rodzina i dzieci", zNavViews: "Widoki i kolejki", zNavNature: "Przyroda i doliny", zNavThermal: "Termy i baseny", zNavCulture: "Kultura i tradycje", zNavAdult: "Przygoda i atrakcje dla dorosłych", zNavRestaurants: "Tradycyjne karczmy",
+    introKrakow: "<strong>Kraków</strong> — przewodnik po Starym Mieście, Kazimierzu, punktach widokowych, najlepszych restauracjach i pubach oraz wycieczkach do Auschwitz, Wieliczki, Energylandii i Zakopanego.",
+    introZakopane: "<strong>Zakopane & Podhale</strong> — przewodnik po atrakcjach rodzinnych, górskich widokach, termach i aktywnym wypoczynku. Tradycyjne karczmy i dania regionalne w sekcji Restauracje.",
+    sectionAll: "Wszystkie atrakcje",
+    tip: "Wskazówka Dmytra: Połącz jedną główną atrakcję z jednym spokojniejszym przystankiem. Zawsze sprawdzaj godziny otwarcia i pogodę.",
+    footer: "Dmytro — kierowca taxi w Krakowie • Przewodnik",
+    foodTitle: "Czego warto spróbować na Podhalu",
+    foodContent: '<p><strong>Kwaśnica</strong> — kwaśna zupa z kiszonej kapusty, często podawana z żeberkami.</p><p><strong>Oscypek</strong> — wędzony ser z mleka owczego, często grillowany i podawany z żurawiną.</p><p><strong>Moskole</strong> — tradycyjne placki ziemniaczane.</p><p><strong>Placek po zbójnicku</strong> — duży placek ziemniaczany z gulaszem mięsnym.</p><p><strong>Jagnięcina</strong> — mięso młodej owcy; <strong>golonka</strong> — golonka wieprzowa.</p>',
+    foodNote: "Oceny restauracji i liczba recenzji są orientacyjne i mogą się zmieniać. *Ocena/cena u Fiakra różniła się w wyszukiwaniu; sprawdź aktualne szczegóły w Google Maps."
+  },
+  ua: {
+    titleKrakow: "Краків", titleZakopane: "Закопане",
+    sub: "Твій особистий путівник від Дмитра",
+    driver: "Дмитро — твій водій", driver2: "Трансфери з Кракова • Пиши або телефонуй", wa: "WhatsApp",
+    instruction: "Обери категорію нижче",
+    cityKrakow: "Краків", cityZakopane: "Закопане",
+    kNavAll: "Усі місця", kNavPhoto: "Фото", kNavHistory: "Історія", kNavRestaurants: "Ресторани", kNavPubs: "Паби", kNavViews: "Краєвиди", kNavTrips: "Одноденні поїздки",
+    zNavAll: "Усі місця", zNavFamily: "Для сім’ї та дітей", zNavViews: "Панорами та підйомники", zNavNature: "Природа та долини", zNavThermal: "Термальні басейни", zNavCulture: "Культура й традиції", zNavAdult: "Пригоди", zNavRestaurants: "Традиційні ресторани",
+    introKrakow: "<strong>Краків</strong> — путівник Старим містом, Казімєжем, краєвидами, найкращими ресторанами та пабами, а також поїздками до Аушвіцу, Велички, Енерджілендії та Закопаного.",
+    introZakopane: "<strong>Закопане та Підгалля</strong> — путівник сімейними атракціями, гірськими краєвидами, термальними басейнами та активним відпочинком. Традиційні ресторани — в розділі «Ресторани».",
+    sectionAll: "Усі атракції",
+    tip: "Порада Дмитра: поєднуй одну головну атракцію з однією спокійною зупинкою. Завжди перевіряй години роботи та погоду.",
+    footer: "Дмитро — таксист із Кракова • Путівник",
+    foodTitle: "Що варто скуштувати на Підгаллі",
+    foodContent: '<p><strong>Kwaśnica</strong> — кислий суп із квашеної капусти, часто з реберцями.</p><p><strong>Oscypek</strong> — копчений овечий сир, часто обсмажений із журавлиною.</p><p><strong>Moskole</strong> — традиційні картопляні коржики.</p><p><strong>Placek po zbójnicku</strong> — великий картопляний млинець із м’ясним гуляшем.</p><p><strong>Jagnięcina</strong> — ягнятина; <strong>golonka</strong> — свиняча рулька.</p>',
+    foodNote: "Рейтинги ресторанів і кількість відгуків орієнтовні та можуть змінюватися. *Рейтинг u Fiakra відрізнявся у пошуку; перевіряйте актуальні дані в Google Maps."
+  },
+  es: {
+    titleKrakow: "Cracovia", titleZakopane: "Zakopane",
+    sub: "Tu guía personal de Dmytro",
+    driver: "Dmytro — Tu conductor", driver2: "Traslados desde Cracovia • Escribe o llama", wa: "WhatsApp",
+    instruction: "Elige una categoría",
+    cityKrakow: "Cracovia", cityZakopane: "Zakopane",
+    kNavAll: "Todos los lugares", kNavPhoto: "Fotos", kNavHistory: "Historia", kNavRestaurants: "Restaurantes", kNavPubs: "Pubs", kNavViews: "Vistas", kNavTrips: "Excursiones",
+    zNavAll: "Todos los lugares", zNavFamily: "Familia y niños", zNavViews: "Vistas y teleféricos", zNavNature: "Naturaleza y valles", zNavThermal: "Termas y piscinas", zNavCulture: "Cultura y tradiciones", zNavAdult: "Aventura", zNavRestaurants: "Restaurantes tradicionales",
+    introKrakow: "<strong>Cracovia</strong> — tu guía del Casco Antiguo, Kazimierz, miradores, mejores restaurantes y pubs, además de excursiones a Auschwitz, Wieliczka, Energylandia y Zakopane.",
+    introZakopane: "<strong>Zakopane y Podhale</strong> — guía de atracciones familiares, paisajes de montaña, piscinas termales y actividades. Descubre restaurantes tradicionales en la sección Restaurantes.",
+    sectionAll: "Todas las atracciones",
+    tip: "Consejo de Dmytro: combina una atracción principal con una parada tranquila. Consulta siempre horarios y el tiempo.",
+    footer: "Dmytro — taxista de Cracovia • Guía",
+    foodTitle: "Qué probar en Podhale",
+    foodContent: '<p><strong>Kwaśnica</strong> — sopa agria de col fermentada, a menudo con costillas.</p><p><strong>Oscypek</strong> — queso ahumado de leche de oveja, a menudo a la parrilla con arándanos rojos.</p><p><strong>Moskole</strong> — tortitas tradicionales de patata.</p><p><strong>Placek po zbójnicku</strong> — gran tortita de patata con estofado de carne.</p><p><strong>Jagnięcina</strong> — cordero; <strong>golonka</strong> — codillo de cerdo.</p>',
+    foodNote: "Las valoraciones y el número de reseñas son orientativos y pueden cambiar. *La valoración de u Fiakra variaba según la búsqueda; comprueba los datos actuales en Google Maps."
+  },
+  it: {
+    titleKrakow: "Cracovia", titleZakopane: "Zakopane",
+    sub: "La tua guida personale di Dmytro",
+    driver: "Dmytro — Il tuo autista", driver2: "Trasferimenti da Cracovia • Scrivi o chiama", wa: "WhatsApp",
+    instruction: "Scegli una categoria",
+    cityKrakow: "Cracovia", cityZakopane: "Zakopane",
+    kNavAll: "Tutti i luoghi", kNavPhoto: "Foto", kNavHistory: "Storia", kNavRestaurants: "Ristoranti", kNavPubs: "Pub", kNavViews: "Viste", kNavTrips: "Gite giornaliere",
+    zNavAll: "Tutti i luoghi", zNavFamily: "Famiglia e bambini", zNavViews: "Viste e funivie", zNavNature: "Natura e valli", zNavThermal: "Terme e piscine", zNavCulture: "Cultura e tradizioni", zNavAdult: "Avventura", zNavRestaurants: "Ristoranti tradizionali",
+    introKrakow: "<strong>Cracovia</strong> — la tua guida per il Centro Storico, Kazimierz, punti panoramici, migliori ristoranti e pub, più gite ad Auschwitz, Wieliczka, Energylandia e Zakopane.",
+    introZakopane: "<strong>Zakopane e Podhale</strong> — guida ad attrazioni per famiglie, paesaggi montani, piscine termali ed esperienze attive. Scopri i ristoranti tradizionali nella sezione Ristoranti.",
+    sectionAll: "Tutte le attrazioni",
+    tip: "Consiglio di Dmytro: combina un'attrazione principale con una sosta rilassante. Controlla sempre orari e meteo.",
+    footer: "Dmytro — tassista di Cracovia • Guida",
+    foodTitle: "Cosa provare in Podhale",
+    foodContent: '<p><strong>Kwaśnica</strong> — zuppa agra di crauti, spesso servita con costine.</p><p><strong>Oscypek</strong> — formaggio affumicato di latte di pecora, spesso alla griglia con mirtilli rossi.</p><p><strong>Moskole</strong> — focacce tradizionali di patate.</p><p><strong>Placek po zbójnicku</strong> — grande frittella di patate con stufato di carne.</p><p><strong>Jagnięcina</strong> — agnello; <strong>golonka</strong> — stinco di maiale.</p>',
+    foodNote: "Valutazioni e numero di recensioni sono indicativi e possono cambiare. *La valutazione di u Fiakra variava tra le ricerche; verifica i dati attuali su Google Maps."
+  }
+};
 
-        <!-- ==================== ZAKOPANE ==================== -->
-        <div class="section" id="section-zakopane">
-            <div class="section-title"><i class="fas fa-mountain"></i> <span data-key="zakopane_title">Zakopane & Tatra Mountains</span></div>
-            <div class="trip-card">
-                <div class="card-header"><h3><i class="fas fa-snowflake"></i> Zakopane</h3><span class="badge" data-key="badge_daytrip">day trip</span></div>
-                <p data-key="zakopane_desc">Poland's most popular mountain resort. Wooden architecture, oscypek cheese, stunning alpine scenery.</p>
-                <p style="color:#A6A29A; font-size:0.8rem; margin-top:4px;"><i class="fas fa-info-circle" style="color:#F5C542;"></i> <span data-key="zakopane_info">Distance: 110 km (~1h 45min). Perfect for a full day — hiking, skiing, views.</span></p>
-                <div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Zakopane, Tatra Mountains</div><a href="https://maps.app.goo.gl/1qGFTeXHqx7DzpRW6" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div>
-            </div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-cable-car"></i> Gubałówka Hill</h3></div><p data-key="zakopane_gubalowka">Funicular to panoramic Tatra views. Restaurants, shops, summer slide at the summit.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Na Gubałówkę, Zakopane</div><a href="https://maps.app.goo.gl/8xKueUiF9sWsfHq38" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-road"></i> Krupówki Street</h3></div><p data-key="zakopane_krupowki">Main street with restaurants, shops, and oscypek cheese stalls.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Krupówki, Zakopane</div><a href="https://maps.app.goo.gl/HrHGN6ybCVQLTeER7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="card"><div class="card-header"><h3><i class="fas fa-water"></i> Morskie Oko</h3><span class="badge" data-key="badge_iconic">iconic</span></div><p data-key="zakopane_morskie">Emerald lake surrounded by 2,500m peaks. 2-hour walk or horse carriage from Palenica.</p><div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Morskie Oko, Tatra National Park</div><a href="https://maps.app.goo.gl/9G1Bwv2CbbBHJHtv7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div></div>
-            <div class="trip-card">
-                <div class="card-header"><h3><i class="fas fa-hot-tub"></i> Chochołowskie Termy</h3><span class="badge" data-key="badge_spa">thermal spa</span></div>
-                <p data-key="zakopane_termy">Natural thermal pools with stunning views of the Tatra Mountains. Outdoor and indoor pools, saunas, and spa treatments.</p>
-                <p style="color:#A6A29A; font-size:0.8rem; margin-top:4px;"><i class="fas fa-info-circle" style="color:#F5C542;"></i> <span data-key="zakopane_termy_info">Distance: ~100 km (~1h 30min) from Kraków. Perfect for a relaxing day trip combined with Zakopane.</span></p>
-                <div class="address-row"><div class="address"><i class="fas fa-location-dot"></i> Chochołów, Podhale</div><a href="https://maps.app.goo.gl/saG5kyxV2WzCCqsY7" class="maps-link" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Maps</a></div>
-                <div class="trip-highlight"><i class="fas fa-taxi"></i><div><span data-key="zakopane_termy_ride">Need a ride to the thermal pools? Comfortable transfer with waiting time. Contact me on WhatsApp!</span></div></div>
-            </div>
-            <div class="trip-highlight"><i class="fas fa-taxi"></i><div><span data-key="zakopane_ride">Day trip to Zakopane? Comfortable transfers with scenic stops. Message me on WhatsApp!</span></div></div>
-        </div>
+let lang = 'en';
+let city = 'krakow';
+let filter = 'all';
 
-        <div class="footer-note">
-            <i class="fas fa-comment-dots"></i>
-            <div><strong data-key="tip_label">Dmytro's tip:</strong><br><span data-key="tip_text">"Best photo without crowds — Zakrzówek. Best Polish food — Starka or Czarna Kaczka. Craft beer? House of Beer. Day trip? I'll take you to Auschwitz, Wieliczka, Energylandia, or Zakopane!"</span></div>
-        </div>
-        <div style="color:#4A4945; font-size:0.7rem; text-align:center; margin-top:4px;">Dmytro — Your Kraków taxi driver • 2026</div>
-    </div>
+function setCity(newCity) {
+  city = newCity;
+  document.querySelectorAll('.city-btn').forEach(b => b.classList.toggle('active', b.dataset.city === city));
+  document.getElementById('nav-krakow').classList.toggle('hidden', city !== 'krakow');
+  document.getElementById('nav-zakopane').classList.toggle('hidden', city !== 'zakopane');
+  document.getElementById('cards-krakow').classList.toggle('hidden', city !== 'krakow');
+  document.getElementById('cards-zakopane').classList.toggle('hidden', city !== 'zakopane');
+  document.getElementById('food-guide').classList.toggle('hidden', city !== 'zakopane');
+  setFilter('all');
+}
 
-    <a href="https://wa.me/48888675462?text=Hello%20Dmytro!%20I'm%20interested%20in%20a%20ride%20around%20Kraków" class="floating-whatsapp" target="_blank" rel="noopener" title="Message Dmytro"><i class="fab fa-whatsapp"></i></a>
+function setFilter(newFilter) {
+  filter = newFilter;
+  const activeNav = city === 'krakow' ? document.getElementById('nav-krakow') : document.getElementById('nav-zakopane');
+  activeNav.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  const grid = city === 'krakow' ? document.getElementById('cards-krakow') : document.getElementById('cards-zakopane');
+  grid.querySelectorAll('.card').forEach(c => {
+    c.style.display = (filter === 'all' || c.dataset.category === filter) ? 'flex' : 'none';
+  });
+  render();
+}
 
-        <script>
-        (function() {
-            var translations = {
-                en: {
-                    subtitle: '<i class="fas fa-map-pin"></i> Your personal guide by Dmytro',
-                    driver_name: 'Dmytro — Your Driver', driver_text: 'Text or call anytime',
-                    instruction: '<i class="fas fa-hand-pointer"></i> tap a category above',
-                    tab_photo: 'Photo', tab_history: 'History', tab_restaurants: 'Restaurants', tab_pubs: 'Pubs', tab_views: 'Views', tab_auschwitz: 'Auschwitz', tab_wieliczka: 'Wieliczka', tab_energylandia: 'Energylandia', tab_zakopane: 'Zakopane',
-                    photo_title: 'Instagram Spots', photo_zakrzowek: 'Turquoise lakes in a former quarry. Viewing platforms and cliffs — perfect for stunning shots.', photo_kazimierz: 'Józefa Street, Plac Nowy and the Bernatka Bridge with love locks. Soul of the old Jewish Quarter.', photo_kanonicza: 'One of the most photogenic streets at the foot of Wawel. Few tourists, perfect light.', photo_tyniec: 'Benedictine abbey overlooking the Vistula. 15 minutes from centre, stunning river panorama.',
-                    history_title: 'Must-See History', history_wawel: 'Royal Castle & Cathedral, burial place of kings. Postcard Vistula view at sunset.', history_square: "Europe's largest medieval square. St. Mary's Basilica, Veit Stoss altarpiece, hourly bugle call.", history_underground: 'Interactive museum under the square — walk on 12th-13th century medieval cobblestones.', history_schindler: 'Kraków under Nazi occupation and the story of those saved by Oskar Schindler.', history_jp2: 'Important pilgrimage site dedicated to Pope John Paul II. Beautiful basilica, museum, and peaceful gardens.',
-                    restaurants_title: 'Restaurants', rest_czarna: 'Famous for roast duck served with apples and cranberry. Traditional Polish dishes in a cosy setting.', rest_starka: 'Homemade Polish cuisine in Kazimierz. Famous for their flavoured vodkas and slow-cooked meats.', rest_morskie: 'Traditional highlander cuisine from the Tatra region. Hearty portions, grilled oscypek, lamb dishes.', rest_pierwszy: 'Great spot for breakfast and brunch. Fresh juices, eggs benedict, pancakes. Healthy and delicious.', rest_sioux: 'American-style steakhouse with premium cuts. Burgers, ribs, and excellent whiskey selection.', rest_roza: 'Elegant restaurant in a historic hotel. Refined Polish and European cuisine, excellent wine list.', rest_tawerna: 'Medieval-style tavern with mead and rustic dishes. Live music, themed interior, unique atmosphere.', rest_amarylis: 'Contemporary Polish cuisine with seasonal ingredients. Beautiful presentation, tasting menus available.', rest_ziyad: 'Authentic Middle Eastern cuisine in Kraków. Fresh ingredients, traditional recipes, and a warm atmosphere.',
-                    pubs_title: 'Pubs & Bars', pub_hob: 'Huge selection of Polish craft beers on tap and in bottles. Knowledgeable staff, relaxed atmosphere.', pub_multi: "Multi-tap bar with 24 rotating craft beers. Industrial vibe, beer geeks' paradise in Kazimierz.", pub_ck: 'Underground brewery pub with house-brewed beers. Spacious cellars, traditional Polish bar snacks.', pub_viva: 'Art-filled craft beer bar with unique murals. Great tap list, also serves vegan bar food.', pub_free: 'Rock and alternative pub with live music nights. Affordable drinks, unpretentious student vibe.', pub_eszeweria: 'Bohemian candlelit bar with mismatched vintage furniture. Perfect for late-night conversations, absinthe.', pub_trzcina: 'Stylish cocktail bar with creative drinks and a speakeasy vibe. Expert bartenders, premium spirits.', pub_rabbit: 'Hidden speakeasy with expertly crafted cocktails. Alice in Wonderland inspired interior.',
-                    views_title: 'Best Viewpoints', views_krakus: 'Hill in Podgórze. Best free panorama of the Old Town from the south.', views_kosciuszko: '360° panorama: Wawel to Błonia. Paid entry but views are priceless.', views_tower: "Bird's eye view of Market Square. Spot tower details and hear the bugle call.",
-                    auschwitz_title: 'Auschwitz-Birkenau', auschwitz_desc: 'Former Nazi concentration and extermination camp. UNESCO World Heritage Site and powerful memorial to Holocaust victims.', auschwitz_info: 'Entry is free but advance reservation required. Tours ~3.5 hrs. Distance: 70 km (~1h 15min) from Kraków.', auschwitz_ride: 'Need a ride? I offer direct transfers to Auschwitz and back. Contact me on WhatsApp!',
-                    wieliczka_title: 'Wieliczka Salt Mine', wieliczka_desc: 'One of the world\'s oldest salt mines, a UNESCO World Heritage Site. Stunning underground chambers, chapels carved in salt, and crystal-clear brine lakes.', wieliczka_info: 'Entry requires a guided tour (~3 hrs). Distance: 15 km (~30 min) from Kraków. Temperature underground: ~14°C year-round — bring a jacket!', wieliczka_ride: 'Need a ride? I offer transfers to Wieliczka and back. Contact me on WhatsApp!',
-                    energylandia_title: 'Energylandia', energylandia_desc: 'Poland\'s largest amusement park with over 70 attractions, including world-class roller coasters, water rides, and family zones.', energylandia_info: 'Distance: ~60 km (~50 min) from Kraków. Open seasonally (April-October). Great for families and thrill-seekers!', energylandia_ride: 'Need a ride to Energylandia? I offer transfers with flexible return times. Contact me on WhatsApp!',
-                    zakopane_title: 'Zakopane & Tatra Mountains', zakopane_desc: "Poland's most popular mountain resort. Wooden architecture, oscypek cheese, stunning alpine scenery.", zakopane_info: 'Distance: 110 km (~1h 45min). Perfect for a full day — hiking, skiing, views.', zakopane_gubalowka: 'Funicular to panoramic Tatra views. Restaurants, shops, summer slide at the summit.', zakopane_krupowki: 'Main street with restaurants, shops, and oscypek cheese stalls.', zakopane_morskie: 'Emerald lake surrounded by 2,500m peaks. 2-hour walk or horse carriage from Palenica.', zakopane_termy: 'Natural thermal pools with stunning views of the Tatra Mountains. Outdoor and indoor pools, saunas, and spa treatments.', zakopane_termy_info: 'Distance: ~100 km (~1h 30min) from Kraków. Perfect for a relaxing day trip combined with Zakopane.', zakopane_termy_ride: 'Need a ride to the thermal pools? Comfortable transfer with waiting time. Contact me on WhatsApp!', zakopane_ride: 'Day trip to Zakopane? Comfortable transfers with scenic stops. Message me on WhatsApp!',
-                    badge_top: 'top pick', badge_vibe: 'vibe', badge_heart: 'heart', badge_free: 'free', badge_polish: 'polish', badge_highlander: 'highlander', badge_breakfast: 'breakfast', badge_steakhouse: 'steakhouse', badge_finedining: 'fine dining', badge_medieval: 'medieval', badge_modern: 'modern', badge_craftbeer: 'craft beer', badge_multitap: 'multitap', badge_brewery: 'brewery', badge_craftart: 'craft & art', badge_livemusic: 'live music', badge_bohemian: 'bohemian', badge_cocktails: 'cocktails', badge_speakeasy: 'speakeasy', badge_mustvisit: 'must visit', badge_unesco: 'UNESCO', badge_daytrip: 'day trip', badge_iconic: 'iconic', badge_spa: 'thermal spa', badge_oriental: 'oriental', badge_pilgrim: 'pilgrimage', badge_amusement: 'amusement park',
-                    tip_label: "Dmytro's tip:", tip_text: '"Best photo without crowds — Zakrzówek. Best Polish food — Starka or Czarna Kaczka. Craft beer? House of Beer. Day trip? I\'ll take you to Auschwitz, Wieliczka, Energylandia, or Zakopane!"'
-                },
-                pl: {
-                    subtitle: '<i class="fas fa-map-pin"></i> Twój osobisty przewodnik — Dmytro', driver_name: 'Dmytro — Twój Kierowca', driver_text: 'Napisz lub zadzwoń', instruction: '<i class="fas fa-hand-pointer"></i> dotknij kategorii powyżej',
-                    tab_photo: 'Zdjęcia', tab_history: 'Historia', tab_restaurants: 'Restauracje', tab_pubs: 'Puby', tab_views: 'Widoki', tab_auschwitz: 'Auschwitz', tab_wieliczka: 'Wieliczka', tab_energylandia: 'Energylandia', tab_zakopane: 'Zakopane',
-                    photo_title: 'Miejsca na Instagram', photo_zakrzowek: 'Turkusowe jeziora w dawnym kamieniołomie. Platformy widokowe i klify — idealne na zdjęcia.', photo_kazimierz: 'Ulica Józefa, Plac Nowy i most Bernatka z kłódkami. Dusza starej dzielnicy żydowskiej.', photo_kanonicza: 'Jedna z najbardziej fotogenicznych ulic u stóp Wawelu. Mało turystów, doskonałe światło.', photo_tyniec: 'Opactwo Benedyktynów nad Wisłą. 15 minut od centrum, piękna panorama rzeki.',
-                    history_title: 'Najważniejsze zabytki', history_wawel: 'Zamek Królewski i Katedra, miejsce pochówku królów. Widok na Wisłę o zachodzie słońca.', history_square: 'Największy średniowieczny rynek w Europie. Bazylika Mariacka, ołtarz Wita Stwosza, hejnał.', history_underground: 'Interaktywne muzeum pod Rynkiem — spacer po średniowiecznym bruku z XII-XIII wieku.', history_schindler: 'Kraków pod okupacją nazistowską i historia ocalonych przez Oskara Schindlera.', history_jp2: 'Ważne sanktuarium poświęcone papieżowi Janowi Pawłowi II. Piękna bazylika, muzeum i spokojne ogrody.',
-                    restaurants_title: 'Restauracje', rest_czarna: 'Słynie z pieczonej kaczki z jabłkami i żurawiną. Tradycyjna kuchnia polska w przytulnej atmosferze.', rest_starka: 'Domowa kuchnia polska na Kazimierzu. Słyną z nalewek i duszonych mięs.', rest_morskie: 'Tradycyjna kuchnia góralska. Obfite porcje, grillowany oscypek, dania z jagnięciny.', rest_pierwszy: 'Świetne miejsce na śniadanie i brunch. Świeże soki, jajka benedyktyńskie, naleśniki.', rest_sioux: 'Steakhouse w stylu amerykańskim. Burgery, żeberka i doskonały wybór whiskey.', rest_roza: 'Elegancka restauracja w zabytkowym hotelu. Wyrafinowana kuchnia polska i europejska.', rest_tawerna: 'Tawerna w średniowiecznym stylu z miodem pitnym i rustykalnymi daniami. Muzyka na żywo.', rest_amarylis: 'Nowoczesna kuchnia polska z sezonowych składników. Menu degustacyjne.', rest_ziyad: 'Autentyczna kuchnia bliskowschodnia w Krakowie. Świeże składniki, tradycyjne przepisy i ciepła atmosfera.',
-                    pubs_title: 'Puby i Bary', pub_hob: 'Ogromny wybór polskich piw rzemieślniczych. Kompetentny personel, swobodna atmosfera.', pub_multi: 'Multitap z 24 zmieniającymi się piwami. Industrialny klimat, raj dla piwoszy.', pub_ck: 'Podziemny browar z własnym piwem. Przestronne piwnice, tradycyjne przekąski.', pub_viva: 'Artystyczny bar z piwem rzemieślniczym i muralami. Świetne piwa i wegańskie jedzenie.', pub_free: 'Rockowy pub z muzyką na żywo. Przystępne ceny, studencki klimat.', pub_eszeweria: 'Cyrulikowy bar przy świecach z vintage\'owymi meblami. Idealny na nocne rozmowy.', pub_trzcina: 'Stylowy koktajlbar z kreatywnymi drinkami. Doświadczeni barmani, alkohole premium.', pub_rabbit: 'Ukryty speakeasy z koktajlami. Wnętrze inspirowane Alicją w Krainie Czarów.',
-                    views_title: 'Najlepsze punkty widokowe', views_krakus: 'Kopiec w Podgórzu. Najlepsza darmowa panorama Starego Miasta od południa.', views_kosciuszko: 'Panorama 360°: od Wawelu po Błonia. Płatne wejście, ale widoki bezcenne.', views_tower: 'Widok na Rynek z lotu ptaka. Zobacz detale wieży i usłysz hejnał.',
-                    auschwitz_title: 'Auschwitz-Birkenau', auschwitz_desc: 'Były nazistowski obóz koncentracyjny i zagłady. Miejsce Pamięci UNESCO, pomnik ofiar Holokaustu.', auschwitz_info: 'Wstęp bezpłatny, wymagana wcześniejsza rezerwacja. Zwiedzanie ~3,5 godz. Odległość: 70 km (~1h 15min) od Krakowa.', auschwitz_ride: 'Potrzebujesz transportu? Oferuję transfery do Auschwitz i z powrotem. Skontaktuj się przez WhatsApp!',
-                    wieliczka_title: 'Kopalnia Soli Wieliczka', wieliczka_desc: 'Jedna z najstarszych kopalni soli na świecie, wpisana na listę UNESCO. Podziemne komory, kaplice wyrzeźbione w soli i krystaliczne jeziora solankowe.', wieliczka_info: 'Wstęp z przewodnikiem (~3 godz.). Odległość: 15 km (~30 min) od Krakowa. Temperatura pod ziemią: ~14°C przez cały rok — weź kurtkę!', wieliczka_ride: 'Potrzebujesz transportu? Oferuję transfery do Wieliczki i z powrotem. Skontaktuj się przez WhatsApp!',
-                    energylandia_title: 'Energylandia', energylandia_desc: 'Największy park rozrywki w Polsce z ponad 70 atrakcjami, w tym światowej klasy kolejki górskie, zjeżdżalnie wodne i strefy rodzinne.', energylandia_info: 'Odległość: ~60 km (~50 min) od Krakowa. Otwarte sezonowo (kwiecień-październik). Idealne dla rodzin i poszukiwaczy przygód!', energylandia_ride: 'Potrzebujesz transportu do Energylandii? Oferuję transfery z elastycznym czasem powrotu. Skontaktuj się przez WhatsApp!',
-                    zakopane_title: 'Zakopane i Tatry', zakopane_desc: 'Najpopularniejszy górski kurort Polski. Drewniana architektura, oscypki, alpejskie krajobrazy.', zakopane_info: 'Odległość: 110 km (~1h 45min). Idealne na całodniową wycieczkę — wędrówki, narty, widoki.', zakopane_gubalowka: 'Kolejka na Gubałówkę z panoramą Tatr. Restauracje, sklepy, letnia zjeżdżalnia.', zakopane_krupowki: 'Główny deptak z restauracjami, sklepami i straganami z oscypkami.', zakopane_morskie: 'Szmaragdowe jezioro otoczone szczytami 2500 m. 2-godzinny spacer lub bryczka z Palenicy.', zakopane_termy: 'Naturalne baseny termalne z widokiem na Tatry. Baseny zewnętrzne i wewnętrzne, sauny i zabiegi spa.', zakopane_termy_info: 'Odległość: ~100 km (~1h 30min) od Krakowa. Idealny relaksujący wypad w połączeniu z Zakopanem.', zakopane_termy_ride: 'Potrzebujesz transportu do term? Komfortowy transfer z czasem oczekiwania. Skontaktuj się przez WhatsApp!', zakopane_ride: 'Wycieczka do Zakopanego? Komfortowy transfer z przystankami widokowymi. Napisz na WhatsApp!',
-                    badge_top: 'hit', badge_vibe: 'klimat', badge_heart: 'serce', badge_free: 'za darmo', badge_polish: 'polska', badge_highlander: 'góralska', badge_breakfast: 'śniadania', badge_steakhouse: 'steki', badge_finedining: 'fine dining', badge_medieval: 'średniowiecze', badge_modern: 'nowoczesna', badge_craftbeer: 'kraft', badge_multitap: 'multitap', badge_brewery: 'browar', badge_craftart: 'kraft i sztuka', badge_livemusic: 'koncerty', badge_bohemian: 'artystyczny', badge_cocktails: 'koktajle', badge_speakeasy: 'speakeasy', badge_mustvisit: 'must see', badge_unesco: 'UNESCO', badge_daytrip: 'wycieczka', badge_iconic: 'ikona', badge_spa: 'termy', badge_oriental: 'orientalna', badge_pilgrim: 'pielgrzymka', badge_amusement: 'park rozrywki',
-                    tip_label: 'Rada Dmytro:', tip_text: '"Najlepsze zdjęcia bez tłumów — Zakrzówek. Najlepsza kuchnia — Starka lub Czarna Kaczka. Kraftowe piwo? House of Beer. Wycieczka? Zawiozę Cię do Auschwitz, Wieliczki, Energylandii lub Zakopanego!"'
-                },
-                es: {
-                    subtitle: '<i class="fas fa-map-pin"></i> Tu guía personal — Dmytro', driver_name: 'Dmytro — Tu Conductor', driver_text: 'Escribe o llama cuando quieras', instruction: '<i class="fas fa-hand-pointer"></i> toca una categoría arriba',
-                    tab_photo: 'Foto', tab_history: 'Historia', tab_restaurants: 'Restaurantes', tab_pubs: 'Bares', tab_views: 'Vistas', tab_auschwitz: 'Auschwitz', tab_wieliczka: 'Wieliczka', tab_energylandia: 'Energylandia', tab_zakopane: 'Zakopane',
-                    photo_title: 'Lugares Instagram', photo_zakrzowek: 'Lagos turquesa en una antigua cantera. Plataformas y acantilados — perfectos para fotos impresionantes.', photo_kazimierz: 'Calle Józefa, Plac Nowy y el Puente Bernatka con candados. El alma del antiguo barrio judío.', photo_kanonicza: 'Una de las calles más fotogénicas al pie de Wawel. Pocos turistas, luz perfecta.', photo_tyniec: 'Abadía benedictina sobre el Vístula. A 15 minutos del centro, increíble panorama del río.',
-                    history_title: 'Historia imprescindible', history_wawel: 'Castillo Real y Catedral, lugar de sepultura de reyes. Vista del Vístula al atardecer.', history_square: 'La plaza medieval más grande de Europa. Basílica de Santa María, retablo de Veit Stoss, trompeta.', history_underground: 'Museo interactivo bajo la plaza — camina sobre adoquines medievales del siglo XII-XIII.', history_schindler: 'Cracovia bajo ocupación nazi y la historia de los salvados por Oskar Schindler.', history_jp2: 'Importante santuario dedicado al Papa Juan Pablo II. Hermosa basílica, museo y jardines tranquilos.',
-                    restaurants_title: 'Restaurantes', rest_czarna: 'Famoso por el pato asado con manzanas y arándanos. Cocina polaca tradicional en ambiente acogedor.', rest_starka: 'Cocina polaca casera en Kazimierz. Famosos por sus vodkas aromatizados y carnes cocinadas.', rest_morskie: 'Cocina tradicional montañesa de los Tatras. Porciones abundantes, oscypek a la parrilla, cordero.', rest_pierwszy: 'Gran lugar para desayuno y brunch. Zumos frescos, huevos benedictinos, tortitas.', rest_sioux: 'Asador estilo americano con cortes premium. Hamburguesas, costillas y excelente whisky.', rest_roza: 'Restaurante elegante en hotel histórico. Cocina polaca y europea refinada, excelente carta de vinos.', rest_tawerna: 'Taberna medieval con hidromiel y platos rústicos. Música en vivo, interior temático.', rest_amarylis: 'Cocina polaca contemporánea con ingredientes de temporada. Menú degustación disponible.', rest_ziyad: 'Auténtica cocina del Medio Oriente en Cracovia. Ingredientes frescos, recetas tradicionales y ambiente cálido.',
-                    pubs_title: 'Bares y Pubs', pub_hob: 'Gran selección de cervezas artesanales polacas. Personal experto, ambiente relajado.', pub_multi: 'Bar multitap con 24 cervezas rotativas. Ambiente industrial, paraíso cervecero.', pub_ck: 'Cervecería subterránea con cervezas propias. Sótanos amplios, aperitivos tradicionales.', pub_viva: 'Bar de cerveza artesanal con murales únicos. También sirven comida vegana.', pub_free: 'Pub rock y alternativo con música en vivo. Precios asequibles, ambiente estudiantil.', pub_eszeweria: 'Bar bohemio a la luz de velas con muebles vintage. Perfecto para conversaciones nocturnas.', pub_trzcina: 'Bar de cócteles con bebidas creativas y ambiente speakeasy. Bármanes expertos.', pub_rabbit: 'Speakeasy oculto con cócteles artesanales. Interior inspirado en Alicia en el País de las Maravillas.',
-                    views_title: 'Mejores miradores', views_krakus: 'Colina en Podgórze. Mejor panorama gratuito del casco antiguo desde el sur.', views_kosciuszko: 'Panorama 360°: de Wawel a Błonia. Entrada de pago pero vistas inolvidables.', views_tower: 'Vista aérea de la Plaza del Mercado. Detalles de la torre y la trompeta.',
-                    auschwitz_title: 'Auschwitz-Birkenau', auschwitz_desc: 'Antiguo campo de concentración y exterminio nazi. Patrimonio de la UNESCO, memorial del Holocausto.', auschwitz_info: 'Entrada gratuita con reserva previa. Visitas ~3.5 h. Distancia: 70 km (~1h 15min) de Cracovia.', auschwitz_ride: '¿Necesitas transporte? Ofrezco traslados directos a Auschwitz. ¡Contáctame por WhatsApp!',
-                    wieliczka_title: 'Minas de Sal de Wieliczka', wieliczka_desc: 'Una de las minas de sal más antiguas del mundo, Patrimonio de la UNESCO. Impresionantes cámaras subterráneas, capillas talladas en sal y lagos de salmuera cristalina.', wieliczka_info: 'Visita guiada obligatoria (~3 h). Distancia: 15 km (~30 min) de Cracovia. Temperatura subterránea: ~14°C todo el año — ¡lleva chaqueta!', wieliczka_ride: '¿Necesitas transporte? Ofrezco traslados a Wieliczka. ¡Contáctame por WhatsApp!',
-                    energylandia_title: 'Energylandia', energylandia_desc: 'El parque de atracciones más grande de Polonia con más de 70 atracciones, incluyendo montañas rusas de clase mundial, atracciones acuáticas y zonas familiares.', energylandia_info: 'Distancia: ~60 km (~50 min) de Cracovia. Abierto estacionalmente (abril-octubre). ¡Ideal para familias y amantes de la adrenalina!', energylandia_ride: '¿Necesitas transporte a Energylandia? Ofrezco traslados con horarios flexibles. ¡Contáctame por WhatsApp!',
-                    zakopane_title: 'Zakopane y Montes Tatras', zakopane_desc: 'El centro turístico de montaña más popular de Polonia. Arquitectura de madera, queso oscypek, paisajes alpinos.', zakopane_info: 'Distancia: 110 km (~1h 45min). Ideal para un día completo — senderismo, esquí, vistas.', zakopane_gubalowka: 'Funicular con vistas panorámicas a los Tatras. Restaurantes, tiendas, tobogán de verano.', zakopane_krupowki: 'Calle principal con restaurantes, tiendas y puestos de queso oscypek.', zakopane_morskie: 'Lago esmeralda rodeado de picos de 2.500m. 2 horas a pie o carruaje desde Palenica.', zakopane_termy: 'Piscinas termales naturales con vistas a los Montes Tatras. Piscinas exteriores e interiores, saunas y tratamientos de spa.', zakopane_termy_info: 'Distancia: ~100 km (~1h 30min) de Cracovia. Perfecto para un día relajante combinado con Zakopane.', zakopane_termy_ride: '¿Necesitas transporte a las termas? Traslado cómodo con tiempo de espera. ¡Contáctame por WhatsApp!', zakopane_ride: '¿Excursión a Zakopane? Traslados cómodos con paradas panorámicas. ¡Escríbeme por WhatsApp!',
-                    badge_top: 'top', badge_vibe: 'ambiente', badge_heart: 'corazón', badge_free: 'gratis', badge_polish: 'polaco', badge_highlander: 'montañés', badge_breakfast: 'desayuno', badge_steakhouse: 'asador', badge_finedining: 'gourmet', badge_medieval: 'medieval', badge_modern: 'moderno', badge_craftbeer: 'artesanal', badge_multitap: 'multitap', badge_brewery: 'cervecería', badge_craftart: 'arte y birra', badge_livemusic: 'directo', badge_bohemian: 'bohemio', badge_cocktails: 'cócteles', badge_speakeasy: 'speakeasy', badge_mustvisit: 'visita obligada', badge_unesco: 'UNESCO', badge_daytrip: 'excursión', badge_iconic: 'icónico', badge_spa: 'termas', badge_oriental: 'oriental', badge_pilgrim: 'peregrinación', badge_amusement: 'parque de atracciones',
-                    tip_label: 'Consejo de Dmytro:', tip_text: '"¿La mejor foto sin multitudes? Zakrzówek. ¿Comida polaca? Starka o Czarna Kaczka. ¿Cerveza artesanal? House of Beer. ¿Excursión? ¡Te llevo a Auschwitz, Wieliczka, Energylandia o Zakopane!"'
-                },
-                ua: {
-                    subtitle: '<i class="fas fa-map-pin"></i> Ваш особистий гід — Dmytro', driver_name: 'Dmytro — Ваш Водій', driver_text: 'Пишіть або телефонуйте', instruction: '<i class="fas fa-hand-pointer"></i> натисніть категорію вище',
-                    tab_photo: 'Фото', tab_history: 'Історія', tab_restaurants: 'Ресторани', tab_pubs: 'Паби', tab_views: 'Огляд', tab_auschwitz: 'Аушвіц', tab_wieliczka: 'Величка', tab_energylandia: 'Енерджілендія', tab_zakopane: 'Закопане',
-                    photo_title: 'Місця для Instagram', photo_zakrzowek: 'Бірюзові озера в колишньому кар\'єрі. Оглядові платформи та скелі — ідеально для фото.', photo_kazimierz: 'Вулиця Юзефа, Plac Nowy та міст Бернатка із замками. Душа старого єврейського кварталу.', photo_kanonicza: 'Одна з найфотогенічніших вулиць біля підніжжя Вавеля. Мало туристів, чудове світло.', photo_tyniec: 'Бенедиктинське абатство над Віслою. 15 хвилин від центру, панорама річки.',
-                    history_title: 'Історичні місця', history_wawel: 'Королівський замок і собор, усипальниця королів. Листівковий вид на Віслу на заході сонця.', history_square: 'Найбільша середньовічна площа Європи. Маріацький костел, вівтар Віта Ствоша, хейнал.', history_underground: 'Інтерактивний музей під площею — прогулянка середньовічною бруківкою XII-XIII ст.', history_schindler: 'Краків під нацистською окупацією та історія врятованих Оскаром Шиндлером.', history_jp2: 'Важливе місце паломництва, присвячене Папі Івану Павлу II. Прекрасна базиліка, музей і тихі сади.',
-                    restaurants_title: 'Ресторани', rest_czarna: 'Відома смаженою качкою з яблуками та журавлиною. Традиційна польська кухня в затишній атмосфері.', rest_starka: 'Домашня польська кухня на Казімєжу. Славляться настоянками та тушкованим м\'ясом.', rest_morskie: 'Традиційна гуральська кухня з Татр. Великі порції, осципек на грилі, страви з ягнятини.', rest_pierwszy: 'Чудове місце для сніданку та бранчу. Свіжі соки, яйця бенедикт, млинці.', rest_sioux: 'Стейкхаус в американському стилі. Бургери, реберця, відмінний вибір віскі.', rest_roza: 'Елегантний ресторан в історичному готелі. Вишукана польська та європейська кухня.', rest_tawerna: 'Таверна в середньовічному стилі з медом та сільськими стравами. Жива музика.', rest_amarylis: 'Сучасна польська кухня з сезонних інгредієнтів. Дегустаційне меню.', rest_ziyad: 'Автентична близькосхідна кухня в Кракові. Свіжі інгредієнти, традиційні рецепти та тепла атмосфера.',
-                    pubs_title: 'Паби та Бари', pub_hob: 'Величезний вибір крафтового пива. Досвідчений персонал, розслаблена атмосфера.', pub_multi: 'Мультитап із 24 змінними пивами. Індустріальний стиль, рай для пиволюбів.', pub_ck: 'Підземна броварня з власним пивом. Просторі підвали, традиційні закуски.', pub_viva: 'Арт-бар із крафтовим пивом та муралами. Також веганська їжа.', pub_free: 'Рок-паб із живою музикою. Доступні ціни, студентська атмосфера.', pub_eszeweria: 'Богемний бар при свічках із вінтажними меблями. Для нічних розмов, абсент.', pub_trzcina: 'Стильний коктейль-бар із креативними напоями. Професійні бармени, преміум.', pub_rabbit: 'Прихований спікізі з авторськими коктейлями. Інтер\'єр у стилі Аліси в Країні Чудес.',
-                    views_title: 'Оглядові майданчики', views_krakus: 'Пагорб у Подґуже. Найкраща безкоштовна панорама Старого міста з півдня.', views_kosciuszko: 'Панорама 360°: від Вавеля до Блонь. Платний вхід, але краєвиди безцінні.', views_tower: 'Вид на Ринок з висоти пташиного польоту. Деталі вежі та звук хейналу.',
-                    auschwitz_title: 'Аушвіц-Біркенау', auschwitz_desc: 'Колишній нацистський концтабір. Пам\'ятник ЮНЕСКО, меморіал жертвам Голокосту.', auschwitz_info: 'Вхід безкоштовний, потрібне бронювання. Тур ~3,5 год. Відстань: 70 км (~1 год 15 хв) від Кракова.', auschwitz_ride: 'Потрібен трансфер? Прямі поїздки до Аушвіца й назад. Зв\'яжіться зі мною в WhatsApp!',
-                    wieliczka_title: 'Соляна шахта Величка', wieliczka_desc: 'Одна з найстаріших соляних шахт світу, ЮНЕСКО. Вражаючі підземні зали, каплиці вирізьблені в солі та кришталеві соляні озера.', wieliczka_info: 'Вхід з гідом (~3 год). Відстань: 15 км (~30 хв) від Кракова. Температура під землею: ~14°C цілий рік — візьміть куртку!', wieliczka_ride: 'Потрібен трансфер? Прямі поїздки до Велички й назад. Зв\'яжіться зі мною в WhatsApp!',
-                    energylandia_title: 'Енерджілендія', energylandia_desc: 'Найбільший парк розваг у Польщі з понад 70 атракціонами, включаючи світового класу американські гірки, водні атракціони та сімейні зони.', energylandia_info: 'Відстань: ~60 км (~50 хв) від Кракова. Працює сезонно (квітень-жовтень). Чудово для сімей та шукачів пригод!', energylandia_ride: 'Потрібен трансфер до Енерджілендії? Пропоную трансфери з гнучким часом повернення. Зв\'яжіться зі мною в WhatsApp!',
-                    zakopane_title: 'Закопане та Татри', zakopane_desc: 'Найпопулярніший гірський курорт Польщі. Дерев\'яна архітектура, осципек, альпійські пейзажі.', zakopane_info: 'Відстань: 110 км (~1 год 45 хв). Ідеально на цілий день — похід, лижі, краєвиди.', zakopane_gubalowka: 'Фунікулер на Губалувку з панорамою Татр. Ресторани, крамниці, літня гірка.', zakopane_krupowki: 'Головна пішохідна вулиця з ресторанами, магазинами та кіосками з осципком.', zakopane_morskie: 'Смарагдове озеро серед вершин 2500 м. 2 години пішки або каретою з Палениці.', zakopane_termy: 'Природні термальні басейни з видом на Татри. Відкриті та закриті басейни, сауни та спа-процедури.', zakopane_termy_info: 'Відстань: ~100 км (~1 год 30 хв) від Кракова. Ідеально для розслаблюючої поїздки в поєднанні з Закопаним.', zakopane_termy_ride: 'Потрібен трансфер до терм? Комфортний трансфер з часом очікування. Зв\'яжіться зі мною в WhatsApp!', zakopane_ride: 'Поїздка в Закопане? Комфортний трансфер із зупинками. Напишіть у WhatsApp!',
-                    badge_top: 'топ', badge_vibe: 'атмосфера', badge_heart: 'серце', badge_free: 'безкоштовно', badge_polish: 'польська', badge_highlander: 'гуральська', badge_breakfast: 'сніданки', badge_steakhouse: 'стейки', badge_finedining: 'вишукано', badge_medieval: 'середньовіччя', badge_modern: 'сучасно', badge_craftbeer: 'крафт', badge_multitap: 'мультитап', badge_brewery: 'броварня', badge_craftart: 'крафт і арт', badge_livemusic: 'концерти', badge_bohemian: 'богема', badge_cocktails: 'коктейлі', badge_speakeasy: 'спікізі', badge_mustvisit: 'обов\'язково', badge_unesco: 'ЮНЕСКО', badge_daytrip: 'екскурсія', badge_iconic: 'легенда', badge_spa: 'терми', badge_oriental: 'східна', badge_pilgrim: 'паломництво', badge_amusement: 'парк розваг',
-                    tip_label: 'Порада від Dmytro:', tip_text: '"Найкраще фото без натовпу — Закшувек. Польська кухня — Starka або Czarna Kaczka. Крафтове пиво? House of Beer. Екскурсія? Відвезу до Аушвіца, Велички, Енерджілендії або Закопаного!"'
-                }
-            };
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
 
-            var sections = {}, currentSection = 'photo';
-            ['photo','history','restaurants','pubs','views','auschwitz','wieliczka','energylandia','zakopane'].forEach(function(id) { sections[id] = document.getElementById('section-' + id); });
-            
-            function switchTab(name) { if (currentSection === name || !sections[name]) return; sections[currentSection].classList.remove('active-section'); sections[name].classList.add('active-section'); document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); if (p.getAttribute('data-section') === name) p.classList.add('active'); }); currentSection = name; }
-            document.getElementById('navPills').addEventListener('click', function(e) { var btn = e.target.closest('.pill'); if (!btn) return; var name = btn.getAttribute('data-section'); if (name) switchTab(name); });
-            
-            var currentLang = 'en';
-            function applyLanguage(lang) {
-                currentLang = lang;
-                var t = translations[lang];
-                if (!t) return;
-                document.querySelectorAll('[data-key]').forEach(function(el) {
-                    var key = el.getAttribute('data-key');
-                    if (t[key]) el.innerHTML = t[key];
-                });
-                document.querySelectorAll('.lang-btn').forEach(function(btn) {
-                    btn.classList.remove('active');
-                    if (btn.getAttribute('data-lang') === lang) btn.classList.add('active');
-                });
-            }
-            document.getElementById('langSwitcher').addEventListener('click', function(e) {
-                var btn = e.target.closest('.lang-btn');
-                if (!btn) return;
-                var lang = btn.getAttribute('data-lang');
-                if (lang && translations[lang]) applyLanguage(lang);
-            });
-        })();
-    </script>
+  document.getElementById('city-title').textContent = city === 'krakow' ? t.titleKrakow : t.titleZakopane;
+  document.getElementById('subtitle').textContent = t.sub;
+  document.getElementById('driver').textContent = t.driver;
+  document.getElementById('driver2').textContent = t.driver2;
+  document.getElementById('wa').textContent = t.wa;
+  document.getElementById('instruction').textContent = t.instruction;
+
+  document.getElementById('city-krakow').textContent = t.cityKrakow;
+  document.getElementById('city-zakopane').textContent = t.cityZakopane;
+
+  document.getElementById('k-nav-all').textContent = t.kNavAll;
+  document.getElementById('k-nav-photo').textContent = t.kNavPhoto;
+  document.getElementById('k-nav-history').textContent = t.kNavHistory;
+  document.getElementById('k-nav-restaurants').textContent = t.kNavRestaurants;
+  document.getElementById('k-nav-pubs').textContent = t.kNavPubs;
+  document.getElementById('k-nav-views').textContent = t.kNavViews;
+  document.getElementById('k-nav-trips').textContent = t.kNavTrips;
+
+  document.getElementById('z-nav-all').textContent = t.zNavAll;
+  document.getElementById('z-nav-family').textContent = t.zNavFamily;
+  document.getElementById('z-nav-views').textContent = t.zNavViews;
+  document.getElementById('z-nav-nature').textContent = t.zNavNature;
+  document.getElementById('z-nav-thermal').textContent = t.zNavThermal;
+  document.getElementById('z-nav-culture').textContent = t.zNavCulture;
+  document.getElementById('z-nav-adult').textContent = t.zNavAdult;
+  document.getElementById('z-nav-restaurants').textContent = t.zNavRestaurants;
+
+  document.getElementById('intro').innerHTML = city === 'krakow' ? t.introKrakow : t.introZakopane;
+
+  let sectionTitle = t.sectionAll;
+  if (filter !== 'all') {
+    if (city === 'krakow') {
+      const map = {
+        photo: t.kNavPhoto, history: t.kNavHistory, restaurants: t.kNavRestaurants,
+        pubs: t.kNavPubs, views: t.kNavViews, trips: t.kNavTrips
+      };
+      sectionTitle = map[filter] || t.sectionAll;
+    } else {
+      const map = {
+        family: t.zNavFamily, views: t.zNavViews, nature: t.zNavNature,
+        thermal: t.zNavThermal, culture: t.zNavCulture, adult: t.zNavAdult,
+        restaurants: t.zNavRestaurants
+      };
+      sectionTitle = map[filter] || t.sectionAll;
+    }
+  }
+  document.getElementById('section-title').textContent = sectionTitle;
+
+  document.getElementById('tip-label').textContent = t.tip.split(':')[0] + ':';
+  document.getElementById('tip').textContent = t.tip.substring(t.tip.indexOf(':') + 1).trim();
+  document.getElementById('copyright').textContent = t.footer + ' • 2026';
+
+  document.getElementById('food-title').textContent = t.foodTitle;
+  document.getElementById('food-content').innerHTML = t.foodContent;
+  document.getElementById('food-note').textContent = t.foodNote;
+}
+
+document.querySelectorAll('.lang').forEach(b => {
+  b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    document.querySelectorAll('.lang').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+});
+
+document.querySelectorAll('.city-btn').forEach(b => {
+  b.addEventListener('click', () => setCity(b.dataset.city));
+});
+
+document.querySelectorAll('#nav-krakow .pill, #nav-zakopane .pill').forEach(b => {
+  b.addEventListener('click', () => setFilter(b.dataset.filter));
+});
+
+setCity('krakow');
+</script>
 </body>
 </html>
